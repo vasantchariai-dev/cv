@@ -183,12 +183,12 @@ main {
   margin-bottom: var(--spacing-md);
 }
 
-/* Service Notice (Railway Timetable Alteration) */
+/* Service Notice (Railway Timetable Alteration) - Compressed */
 .service-notice {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) calc(var(--spacing-md) + 4px);
-  border: 4px double var(--navy);
-  border-left: 12px solid var(--rust);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 3px double var(--navy);
+  border-left: 8px solid var(--rust);
   background: repeating-linear-gradient(
     0deg,
     var(--cream),
@@ -198,9 +198,7 @@ main {
   );
   max-width: 650px;
   position: relative;
-  box-shadow:
-    inset 0 0 0 1px rgba(26, 39, 68, 0.1),
-    0 3px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -208,20 +206,20 @@ main {
   content: '━━━';
   position: absolute;
   top: -2px;
-  left: 20px;
-  font-size: 0.8rem;
+  left: 16px;
+  font-size: 0.7rem;
   color: var(--rust);
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 }
 
 .service-notice::after {
   content: '━━━';
   position: absolute;
   bottom: -2px;
-  right: 20px;
-  font-size: 0.8rem;
+  right: 16px;
+  font-size: 0.7rem;
   color: var(--rust);
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 }
 
 [data-theme="dark"] .service-notice {
@@ -239,17 +237,17 @@ main {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 6px;
   font-weight: 700;
   color: var(--rust);
   text-transform: uppercase;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
+  font-size: 0.75rem;
+  letter-spacing: 0.8px;
   font-family: monospace;
 }
 
 .notice-icon {
-  font-size: 1.2rem;
+  font-size: 1rem;
   animation: pulse 2s ease-in-out infinite;
 }
 
@@ -260,99 +258,106 @@ main {
 
 .service-notice p {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.7;
+  font-size: 0.85rem;
+  line-height: 1.5;
   color: var(--text);
   font-weight: 500;
 }
 
-/* Time Tracker (Railway Departure Board) */
+/* Time Tracker (Railway Departure Board Sign) */
 .time-tracker {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--navy);
-  color: var(--cream);
-  max-width: 650px;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: background-color 0.3s ease;
+  margin-top: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  max-width: 580px;
+  position: relative;
 }
 
-[data-theme="dark"] .time-tracker {
-  background: rgba(26, 39, 68, 0.9);
-  border: 2px solid var(--rust);
+/* Station post/pole coming from top */
+.station-post {
+  position: absolute;
+  top: -40px;
+  left: 20px;
+  width: 6px;
+  height: 40px;
+  background: var(--navy);
+  border-radius: 3px 3px 0 0;
+}
+
+[data-theme="dark"] .station-post {
+  background: var(--rust);
+}
+
+/* The actual departure board */
+.tracker-board {
+  background: #1a1a1a;
+  border: 3px solid var(--navy);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .tracker-board {
+  background: rgba(10, 10, 10, 0.95);
+  border-color: var(--rust);
 }
 
 .tracker-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
-  font-weight: 700;
+  background: var(--rust);
   color: var(--cream);
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: center;
+  font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
   font-family: monospace;
-  padding-bottom: var(--spacing-sm);
-  border-bottom: 2px solid var(--rust);
-}
-
-.tracker-icon {
-  font-size: 1.2rem;
+  border-bottom: 2px solid var(--navy);
 }
 
 .departure-board {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  font-family: monospace;
+  padding: var(--spacing-md);
+  background: #000;
+  font-family: 'Courier New', monospace;
+}
+
+[data-theme="dark"] .departure-board {
+  background: rgba(5, 5, 5, 0.95);
 }
 
 .departure-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: rgba(245, 242, 235, 0.05);
-  border-left: 3px solid var(--rust);
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
+  background: linear-gradient(90deg, rgba(255, 204, 0, 0.05) 0%, rgba(255, 204, 0, 0.02) 100%);
+  border-left: 2px solid #FFD700;
   transition: background-color 0.2s ease;
 }
 
+.departure-row:last-child {
+  margin-bottom: 0;
+}
+
 .departure-row:hover {
-  background: rgba(245, 242, 235, 0.1);
+  background: linear-gradient(90deg, rgba(255, 204, 0, 0.1) 0%, rgba(255, 204, 0, 0.05) 100%);
 }
 
-.departure-label {
-  font-size: 0.9rem;
+.departure-destination {
+  font-size: 1rem;
   font-weight: 600;
-  color: var(--cream);
-  white-space: nowrap;
-}
-
-.departure-dots {
-  height: 1px;
-  background: repeating-linear-gradient(
-    to right,
-    var(--rust) 0px,
-    var(--rust) 3px,
-    transparent 3px,
-    transparent 8px
-  );
-  opacity: 0.5;
-  min-width: 20px;
+  color: #FFD700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
 .departure-time {
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: #FFD700;
   text-align: right;
-  letter-spacing: 1px;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 2px 8px;
-  border-radius: 2px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
 
 /* ==========================================================================
@@ -717,33 +722,85 @@ ul {
   }
 
   main {
-    padding-bottom: 100px; /* Space for bottom train track */
+    padding-bottom: 120px; /* Space for bottom train track and toggle */
   }
 
+  /* Move day/night toggle to bottom right above train */
   .theme-toggle {
-    top: var(--spacing-sm);
+    top: auto;
+    bottom: 80px; /* Above the train track */
     right: var(--spacing-sm);
+    padding: 6px;
+    transform: scale(0.8);
+  }
+
+  .theme-toggle:hover {
+    transform: scale(0.85);
   }
 
   .signal {
-    width: 30px;
-    height: 60px;
+    width: 24px;
+    height: 48px;
   }
 
+  .toggle-label {
+    font-size: 0.65rem;
+  }
+
+  /* Time tracker adjustments for mobile */
   .time-tracker {
-    font-size: 0.9rem;
+    max-width: 100%;
+  }
+
+  .station-post {
+    top: -30px;
+    height: 30px;
+    width: 5px;
+    left: 16px;
+  }
+
+  .tracker-header {
+    font-size: 0.7rem;
+    padding: 6px var(--spacing-sm);
+    letter-spacing: 1px;
+  }
+
+  .departure-board {
+    padding: var(--spacing-sm);
   }
 
   .departure-row {
-    padding: var(--spacing-xs);
+    padding: 6px var(--spacing-sm);
+    gap: var(--spacing-sm);
   }
 
-  .departure-label {
-    font-size: 0.8rem;
+  .departure-destination {
+    font-size: 0.85rem;
   }
 
   .departure-time {
-    font-size: 0.95rem;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+  }
+
+  /* Service notice compressed on mobile */
+  .service-notice {
+    padding: 8px var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .notice-header {
+    font-size: 0.7rem;
+    margin-bottom: 4px;
+  }
+
+  .notice-icon {
+    font-size: 0.9rem;
+  }
+
+  .service-notice p {
+    font-size: 0.8rem;
+    line-height: 1.4;
   }
 }
 
