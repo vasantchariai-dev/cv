@@ -183,6 +183,47 @@ main {
   margin-bottom: var(--spacing-md);
 }
 
+/* Service Notice (Railway Timetable Alteration) */
+.service-notice {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  border: 3px solid var(--rust);
+  border-left-width: 8px;
+  background-color: var(--cream);
+  max-width: 650px;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+[data-theme="dark"] .service-notice {
+  background-color: rgba(26, 39, 68, 0.3);
+  border-color: var(--rust);
+}
+
+.notice-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+  font-weight: 700;
+  color: var(--rust);
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.notice-icon {
+  font-size: 1.2rem;
+}
+
+.service-notice p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
 /* ==========================================================================
    Lists
    ========================================================================== */
@@ -278,28 +319,46 @@ ul {
   position: fixed;
   top: var(--spacing-md);
   right: var(--spacing-md);
-  background: transparent;
-  border: none;
+  background: var(--cream);
+  border: 2px solid var(--navy);
+  border-radius: 8px;
   cursor: pointer;
   z-index: 1000;
-  padding: var(--spacing-xs);
-  transition: transform 0.2s ease;
+  padding: var(--spacing-sm);
+  transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .theme-toggle:hover {
-  transform: scale(1.1);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--rust);
+  outline: 3px solid var(--rust);
   outline-offset: 4px;
-  border-radius: 4px;
+}
+
+.toggle-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .signal {
   width: 40px;
-  height: 80px;
+  height: 70px;
   color: var(--navy);
+}
+
+.toggle-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease;
 }
 
 .signal-post {

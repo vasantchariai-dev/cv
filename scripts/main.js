@@ -9,6 +9,7 @@
 
 const initThemeToggle = () => {
   const toggle = document.getElementById('theme-toggle');
+  const toggleLabel = document.getElementById('toggle-label');
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   // Check for saved theme preference or use system preference
@@ -18,10 +19,18 @@ const initThemeToggle = () => {
     return prefersDark.matches ? 'dark' : 'light';
   };
 
+  // Update label text
+  const updateLabel = (theme) => {
+    if (toggleLabel) {
+      toggleLabel.textContent = theme === 'dark' ? 'Night' : 'Day';
+    }
+  };
+
   // Set theme
   const setTheme = (theme) => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
+    updateLabel(theme);
   };
 
   // Initialize theme

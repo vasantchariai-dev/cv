@@ -19,7 +19,7 @@
     <meta property="twitter:description" content="Innovation, delivery and strategy leader working at the intersection of policy, design and technology adoption in cities, transport and local government.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='40' width='60' height='30' rx='2' fill='%23d35400'/><circle cx='25' cy='72' r='5' fill='%231a2744'/><circle cx='45' cy='72' r='5' fill='%231a2744'/><circle cx='60' cy='72' r='5' fill='%231a2744'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='42' width='56' height='26' rx='3' fill='%23d35400'/><path d='M 68 55 L 78 50 L 78 64 L 68 59 Z' fill='%23d35400'/><circle cx='22' cy='72' r='4' fill='%231a2744'/><circle cx='30' cy='72' r='4' fill='%231a2744'/><circle cx='50' cy='72' r='4' fill='%231a2744'/><circle cx='58' cy='72' r='4' fill='%231a2744'/><rect x='68' y='55' width='10' height='4' fill='%23FFD700'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -27,39 +27,57 @@
 </head>
 <body>
     <!-- Dark/Light Mode Toggle (Railway Signal) -->
-    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
-        <svg class="signal" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg">
-            <rect class="signal-post" x="27" y="0" width="6" height="120" fill="currentColor"/>
-            <circle class="signal-light signal-light-top" cx="30" cy="20" r="12"/>
-            <circle class="signal-light signal-light-bottom" cx="30" cy="50" r="12"/>
-        </svg>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle between day and night mode">
+        <div class="toggle-content">
+            <svg class="signal" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg">
+                <rect class="signal-post" x="27" y="0" width="6" height="120" fill="currentColor"/>
+                <circle class="signal-light signal-light-top" cx="30" cy="20" r="12"/>
+                <circle class="signal-light signal-light-bottom" cx="30" cy="50" r="12"/>
+            </svg>
+            <span class="toggle-label" id="toggle-label">Day</span>
+        </div>
     </button>
 
     <!-- Animated Train Journey -->
     <div class="train-track" aria-hidden="true">
         <svg class="train-container" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <g id="train" class="train">
-                <!-- Train body -->
-                <rect x="10" y="40" width="60" height="30" rx="2" fill="var(--rust)"/>
-                <rect x="15" y="45" width="15" height="12" fill="var(--cream)"/>
-                <rect x="35" y="45" width="15" height="12" fill="var(--cream)"/>
-                <rect x="55" y="45" width="10" height="12" fill="var(--cream)"/>
-                <!-- Train wheels -->
-                <circle cx="25" cy="72" r="5" fill="var(--navy)"/>
-                <circle cx="45" cy="72" r="5" fill="var(--navy)"/>
-                <circle cx="60" cy="72" r="5" fill="var(--navy)"/>
-                <!-- Chimney -->
-                <rect x="20" y="30" width="8" height="10" fill="var(--navy)"/>
-                <ellipse cx="24" cy="28" rx="6" ry="3" fill="var(--navy)"/>
+                <!-- Modern train body (Hitachi Azuma style) -->
+                <!-- Main body -->
+                <rect x="12" y="42" width="56" height="26" rx="3" fill="var(--rust)"/>
+                <!-- Aerodynamic front nose -->
+                <path d="M 68 55 L 78 50 L 78 64 L 68 59 Z" fill="var(--rust)"/>
+                <ellipse cx="78" cy="57" rx="2" ry="7" fill="var(--rust)"/>
+                <!-- Modern windows -->
+                <rect x="16" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="30" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="44" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="58" y="47" width="8" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <!-- Front windscreen -->
+                <path d="M 68 47 L 76 50 L 76 54 L 68 52 Z" fill="var(--sky)" opacity="0.7"/>
+                <path d="M 68 60 L 76 60 L 76 64 L 68 62 Z" fill="var(--sky)" opacity="0.7"/>
+                <!-- Modern wheel bogies -->
+                <rect x="18" y="68" width="14" height="3" rx="1" fill="var(--navy)"/>
+                <rect x="46" y="68" width="14" height="3" rx="1" fill="var(--navy)"/>
+                <!-- Wheels -->
+                <circle cx="22" cy="72" r="4" fill="var(--navy)"/>
+                <circle cx="30" cy="72" r="4" fill="var(--navy)"/>
+                <circle cx="50" cy="72" r="4" fill="var(--navy)"/>
+                <circle cx="58" cy="72" r="4" fill="var(--navy)"/>
+                <!-- Yellow warning stripe (characteristic of modern UK trains) -->
+                <rect x="68" y="55" width="10" height="4" fill="#FFD700" opacity="0.8"/>
             </g>
         </svg>
         <div class="track-line"></div>
         <div class="stations">
-            <div class="station" data-year="2015-16" style="top: 10%;">Parikrma</div>
-            <div class="station" data-year="2017-21" style="top: 30%;">Policy Lab</div>
-            <div class="station" data-year="2019" style="top: 50%;">Class 13</div>
-            <div class="station" data-year="2021" style="top: 70%;">Best Start</div>
-            <div class="station" data-year="2021-now" style="top: 90%;">CPC</div>
+            <div class="station" data-year="2006-09" style="top: 10%;">York</div>
+            <div class="station" data-year="2009-10" style="top: 22%;">Japan</div>
+            <div class="station" data-year="2010-15" style="top: 34%;">Gov Service</div>
+            <div class="station" data-year="2015-16" style="top: 46%;">Parikrma</div>
+            <div class="station" data-year="2017-21" style="top: 58%;">Policy Lab</div>
+            <div class="station" data-year="2019" style="top: 70%;">Class 13</div>
+            <div class="station" data-year="2021" style="top: 82%;">Best Start</div>
+            <div class="station" data-year="2021-now" style="top: 94%;">CPC</div>
         </div>
     </div>
 
@@ -73,18 +91,27 @@
                 <p>I'm Vasant Chari, an innovation, delivery and strategy leader. I work at the intersection of policy, design and technology adoption in cities, transport and local government.</p>
                 <p>I currently lead a directorate at Connected Places Catapult, the UK's innovation accelerator for cities and transport. Previously, I led the UK government's Policy Lab, bringing people-centred and experimental methods to policy making.</p>
             </div>
+
+            <!-- Timetable Alteration Notice -->
+            <div class="service-notice" role="note" aria-label="Service notice">
+                <div class="notice-header">
+                    <span class="notice-icon" aria-hidden="true">⚠️</span>
+                    <strong>Service notice</strong>
+                </div>
+                <p>This site was made with AI assistance — please give some grace to the facts and style. I made this site as a place to experiment with technology in the open.</p>
+            </div>
         </header>
 
         <!-- Career Highlights Section -->
         <section class="section highlights">
             <h2>Career highlights</h2>
             <ul class="highlights-list">
-                <li>Led commercial programmes at Connected Places Catapult in rail, transport accessibility and business growth strategy</li>
-                <li>Led the team supporting Andrea Leadsom MP to deliver the Best Start for Life vision (2021) - setting the framework for Family Hub early years pilots now operating across the country</li>
-                <li>Led the UK government's Policy Lab - and my work was referenced in Mitchell Weiss's "We the Possibility" (Harvard Business Review Press, 2021)</li>
+                <li>Led commercial programmes at Connected Places Catapult in rail, transport accessibility and business growth strategy, including leading Design to Deliver — a cross-Catapult programme helping SMEs use design to tackle sustainability challenges</li>
+                <li>Led the team supporting Andrea Leadsom MP to deliver <a href="https://www.gov.uk/government/publications/the-best-start-for-life-a-vision-for-the-1001-critical-days" target="_blank" rel="noopener noreferrer">The best start for life: a vision for the 1,001 critical days</a> (2021) — setting the framework for Family Hub early years pilots now operating across the country</li>
+                <li>Led the UK government's Policy Lab — my work was referenced in Mitchell Weiss's "We the Possibility" (Harvard Business Review Press, 2021). Had the honour of working with a vast range of policy reformers, including Andrea Siodmok, with whom we created the 'Styles of Government Action' and 'Government as a System' frameworks.</li>
                 <li>Convened the UK's first Active Travel Summit and published a routemap for sector change (2021)</li>
-                <li>Founding trustee of <a href="https://www.class-13.co.uk/" target="_blank" rel="noopener noreferrer">Class 13</a> since 2019, a charity working with teachers to address systemic racism in schools</li>
-                <li>Board member of <a href="https://www.publicvoice.london/" target="_blank" rel="noopener noreferrer">Public Voice</a>, a community interest company running Healthwatch services across London</li>
+                <li>Founding trustee of <a href="https://www.class13.org/" target="_blank" rel="noopener noreferrer">Class 13</a> since 2019, a charity working with teachers to address systemic racism in schools</li>
+                <li>Board member of <a href="https://publicvoice.uk/" target="_blank" rel="noopener noreferrer">Public Voice</a>, a community interest company running Healthwatch services across London</li>
                 <li>Volunteered with Parikrma Humanity Foundation in Bangalore (2015-16), developing their approach to alumni development and soft skills</li>
                 <li>Named in Apolitical's 100 most influential young people in government (2018)</li>
             </ul>
@@ -128,7 +155,7 @@
             <p>This website was built with AI assistance - I'm experimenting with how technology can help us work differently.</p>
             <p class="experiments-note">Other experiments:</p>
             <ul class="experiments-list">
-                <li>UK regional intelligence map (geocities style) - <em>link to be added</em></li>
+                <li><a href="https://ukdevolutionintelligence.streamlit.app/" target="_blank" rel="noopener noreferrer">UK devolution and growth intelligence map (geocities style)</a></li>
             </ul>
         </section>
 
