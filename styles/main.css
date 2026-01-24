@@ -266,6 +266,95 @@ main {
   font-weight: 500;
 }
 
+/* Time Tracker (Railway Departure Board) */
+.time-tracker {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--navy);
+  color: var(--cream);
+  max-width: 650px;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .time-tracker {
+  background: rgba(26, 39, 68, 0.9);
+  border: 2px solid var(--rust);
+}
+
+.tracker-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+  font-weight: 700;
+  color: var(--cream);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  font-family: monospace;
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 2px solid var(--rust);
+}
+
+.tracker-icon {
+  font-size: 1.2rem;
+}
+
+.departure-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  font-family: monospace;
+}
+
+.departure-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(245, 242, 235, 0.05);
+  border-left: 3px solid var(--rust);
+  transition: background-color 0.2s ease;
+}
+
+.departure-row:hover {
+  background: rgba(245, 242, 235, 0.1);
+}
+
+.departure-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.departure-dots {
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--rust) 0px,
+    var(--rust) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+  opacity: 0.5;
+  min-width: 20px;
+}
+
+.departure-time {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #FFD700;
+  text-align: right;
+  letter-spacing: 1px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
 /* ==========================================================================
    Lists
    ========================================================================== */
@@ -465,9 +554,9 @@ ul {
   }
 
   .track-line {
-    left: 10%;
+    left: 5%;
     top: 50%;
-    width: 80%;
+    width: 90%;
     height: 2px;
     background: repeating-linear-gradient(
       to right,
@@ -481,11 +570,11 @@ ul {
   }
 
   .train-container {
-    left: 10%;
+    left: 5%;
     top: 50%;
-    width: 60px;
+    width: 70px;
     height: 50px;
-    transform: translateY(-50%);
+    transform: translate(0, -50%);
   }
 
   .stations {
@@ -627,6 +716,10 @@ ul {
     --spacing-xl: 4rem;
   }
 
+  main {
+    padding-bottom: 100px; /* Space for bottom train track */
+  }
+
   .theme-toggle {
     top: var(--spacing-sm);
     right: var(--spacing-sm);
@@ -635,6 +728,22 @@ ul {
   .signal {
     width: 30px;
     height: 60px;
+  }
+
+  .time-tracker {
+    font-size: 0.9rem;
+  }
+
+  .departure-row {
+    padding: var(--spacing-xs);
+  }
+
+  .departure-label {
+    font-size: 0.8rem;
+  }
+
+  .departure-time {
+    font-size: 0.95rem;
   }
 }
 

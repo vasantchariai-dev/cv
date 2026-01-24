@@ -19,7 +19,7 @@
     <meta property="twitter:description" content="Innovation, delivery and strategy leader working at the intersection of policy, design and technology adoption in cities, transport and local government.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><rect x='20' y='35' width='65' height='22' rx='4' fill='%23d35400'/><path d='M 85 46 Q 100 46 105 46 Q 102 40 98 37 Q 94 34 85 35 Z' fill='%23d35400'/><path d='M 85 46 Q 100 46 105 46 Q 102 52 98 55 Q 94 58 85 57 Z' fill='%23d35400'/><ellipse cx='100' cy='46' rx='3' ry='8' fill='%23FFD700'/><circle cx='30' cy='60' r='3.5' fill='%231a2744'/><circle cx='45' cy='60' r='3.5' fill='%231a2744'/><circle cx='60' cy='60' r='3.5' fill='%231a2744'/><circle cx='75' cy='60' r='3.5' fill='%231a2744'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><path d='M 20 38 L 85 38 Q 102 38 110 46 Q 102 54 85 54 L 20 54 Q 18 54 18 52 L 18 40 Q 18 38 20 38 Z' fill='%23d35400'/><path d='M 102 44 Q 108 46 102 48 Z' fill='%23FFD700'/><circle cx='28' cy='58' r='3.5' fill='%231a2744'/><circle cx='43' cy='58' r='3.5' fill='%231a2744'/><circle cx='58' cy='58' r='3.5' fill='%231a2744'/><circle cx='73' cy='58' r='3.5' fill='%231a2744'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,29 +42,32 @@
     <div class="train-track" aria-hidden="true">
         <svg class="train-container" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
             <g id="train" class="train">
-                <!-- High-speed train (Shinkansen/TGV style) -->
-                <!-- Main body -->
-                <rect x="20" y="35" width="65" height="22" rx="4" fill="var(--rust)"/>
-                <!-- Streamlined nose cone -->
-                <path d="M 85 46 Q 100 46 105 46 Q 102 40 98 37 Q 94 34 85 35 Z" fill="var(--rust)"/>
-                <path d="M 85 46 Q 100 46 105 46 Q 102 52 98 55 Q 94 58 85 57 Z" fill="var(--rust)"/>
-                <!-- Cockpit windscreen -->
-                <path d="M 85 41 L 95 43 L 95 49 L 85 47 Z" fill="var(--sky)" opacity="0.8"/>
+                <!-- High-speed train (Shinkansen/TGV style) - contiguous design -->
+                <!-- Main body with integrated nose -->
+                <path d="M 20 38 L 85 38 Q 102 38 110 46 Q 102 54 85 54 L 20 54 Q 18 54 18 52 L 18 40 Q 18 38 20 38 Z" fill="var(--rust)"/>
+
+                <!-- Cockpit windscreen (integrated) -->
+                <path d="M 85 42 L 98 45 L 98 47 L 85 45 Z" fill="var(--sky)" opacity="0.8"/>
+                <path d="M 85 47 L 98 45 L 98 47 L 85 49 Z" fill="var(--sky)" opacity="0.7"/>
+
+                <!-- Yellow safety nose stripe -->
+                <path d="M 102 44 Q 108 46 102 48 Z" fill="#FFD700" opacity="0.9"/>
+
                 <!-- Passenger windows -->
-                <rect x="26" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="38" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="50" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="62" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="74" y="40" width="8" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="25" y="41" width="9" height="7" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="37" y="41" width="9" height="7" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="49" y="41" width="9" height="7" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="61" y="41" width="9" height="7" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="73" y="41" width="8" height="7" rx="1" fill="var(--cream)" opacity="0.9"/>
+
                 <!-- Side stripe -->
-                <rect x="20" y="50" width="65" height="2" fill="var(--navy)" opacity="0.3"/>
-                <!-- Yellow safety stripe on nose -->
-                <ellipse cx="100" cy="46" rx="3" ry="8" fill="#FFD700" opacity="0.9"/>
-                <!-- Wheels/bogies (simplified) -->
-                <circle cx="30" cy="60" r="3.5" fill="var(--navy)"/>
-                <circle cx="45" cy="60" r="3.5" fill="var(--navy)"/>
-                <circle cx="60" cy="60" r="3.5" fill="var(--navy)"/>
-                <circle cx="75" cy="60" r="3.5" fill="var(--navy)"/>
+                <rect x="20" y="50" width="65" height="1.5" fill="var(--navy)" opacity="0.3"/>
+
+                <!-- Wheels/bogies -->
+                <circle cx="28" cy="58" r="3.5" fill="var(--navy)"/>
+                <circle cx="43" cy="58" r="3.5" fill="var(--navy)"/>
+                <circle cx="58" cy="58" r="3.5" fill="var(--navy)"/>
+                <circle cx="73" cy="58" r="3.5" fill="var(--navy)"/>
             </g>
         </svg>
         <div class="track-line"></div>
@@ -97,6 +100,26 @@
                     <strong>Service notice</strong>
                 </div>
                 <p>This site was made with AI assistance — please give some grace to the facts and style. I made this site as a place to experiment with technology in the open.</p>
+            </div>
+
+            <!-- Time Tracker (Railway Departure Board) -->
+            <div class="time-tracker" role="region" aria-label="Time spent building this website">
+                <div class="tracker-header">
+                    <span class="tracker-icon" aria-hidden="true">🕐</span>
+                    <strong>Time spent making this website</strong>
+                </div>
+                <div class="departure-board">
+                    <div class="departure-row">
+                        <span class="departure-label">Me prompting</span>
+                        <span class="departure-dots"></span>
+                        <span class="departure-time">10 mins</span>
+                    </div>
+                    <div class="departure-row">
+                        <span class="departure-label">Claude doing its work</span>
+                        <span class="departure-dots"></span>
+                        <span class="departure-time">21 mins</span>
+                    </div>
+                </div>
             </div>
         </header>
 

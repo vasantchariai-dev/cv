@@ -74,12 +74,13 @@ const initTrainAnimation = () => {
     const isMobile = window.innerWidth <= 768;
 
     if (isMobile) {
-      // Horizontal movement on mobile (10% to 90% of viewport width)
-      const trackStart = 10;
-      const trackEnd = 90;
+      // Horizontal movement on mobile (5% to 85% of viewport width)
+      const trackStart = 5;
+      const trackEnd = 85;
       const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
       train.style.left = `${trainPosition}%`;
       train.style.top = '50%';
+      train.style.transform = 'translate(0, -50%)';
     } else {
       // Vertical movement on desktop (10% to 90% of viewport height)
       const trackStart = 10;
@@ -87,6 +88,7 @@ const initTrainAnimation = () => {
       const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
       train.style.top = `${trainPosition}vh`;
       train.style.left = '50%';
+      train.style.transform = 'translateX(-50%)';
 
       // Highlight nearest station (desktop only)
       stations.forEach((station) => {
