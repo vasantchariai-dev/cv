@@ -70,23 +70,36 @@ const initTrainAnimation = () => {
     const scrolled = window.pageYOffset;
     const scrollPercent = scrollHeight > 0 ? scrolled / scrollHeight : 0;
 
-    // Move train along track (10% to 90% of viewport height)
-    const trackStart = 10;
-    const trackEnd = 90;
-    const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
-    train.style.top = `${trainPosition}vh`;
+    // Check if mobile (horizontal) or desktop (vertical)
+    const isMobile = window.innerWidth <= 768;
 
-    // Highlight nearest station
-    stations.forEach((station) => {
-      const stationTop = parseFloat(station.style.top);
-      const distance = Math.abs(stationTop - trainPosition);
+    if (isMobile) {
+      // Horizontal movement on mobile (10% to 90% of viewport width)
+      const trackStart = 10;
+      const trackEnd = 90;
+      const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
+      train.style.left = `${trainPosition}%`;
+      train.style.top = '50%';
+    } else {
+      // Vertical movement on desktop (10% to 90% of viewport height)
+      const trackStart = 10;
+      const trackEnd = 90;
+      const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
+      train.style.top = `${trainPosition}vh`;
+      train.style.left = '50%';
 
-      if (distance < 5) {
-        station.classList.add('active');
-      } else {
-        station.classList.remove('active');
-      }
-    });
+      // Highlight nearest station (desktop only)
+      stations.forEach((station) => {
+        const stationTop = parseFloat(station.style.top);
+        const distance = Math.abs(stationTop - trainPosition);
+
+        if (distance < 5) {
+          station.classList.add('active');
+        } else {
+          station.classList.remove('active');
+        }
+      });
+    }
 
     ticking = false;
   };
@@ -105,6 +118,7 @@ const initTrainAnimation = () => {
 
   if (!prefersReducedMotion.matches) {
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateTrainPosition, { passive: true });
     updateTrainPosition(); // Initial position
   }
 };

@@ -19,7 +19,7 @@
     <meta property="twitter:description" content="Innovation, delivery and strategy leader working at the intersection of policy, design and technology adoption in cities, transport and local government.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='42' width='56' height='26' rx='3' fill='%23d35400'/><path d='M 68 55 L 78 50 L 78 64 L 68 59 Z' fill='%23d35400'/><circle cx='22' cy='72' r='4' fill='%231a2744'/><circle cx='30' cy='72' r='4' fill='%231a2744'/><circle cx='50' cy='72' r='4' fill='%231a2744'/><circle cx='58' cy='72' r='4' fill='%231a2744'/><rect x='68' y='55' width='10' height='4' fill='%23FFD700'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><rect x='20' y='35' width='65' height='22' rx='4' fill='%23d35400'/><path d='M 85 46 Q 100 46 105 46 Q 102 40 98 37 Q 94 34 85 35 Z' fill='%23d35400'/><path d='M 85 46 Q 100 46 105 46 Q 102 52 98 55 Q 94 58 85 57 Z' fill='%23d35400'/><ellipse cx='100' cy='46' rx='3' ry='8' fill='%23FFD700'/><circle cx='30' cy='60' r='3.5' fill='%231a2744'/><circle cx='45' cy='60' r='3.5' fill='%231a2744'/><circle cx='60' cy='60' r='3.5' fill='%231a2744'/><circle cx='75' cy='60' r='3.5' fill='%231a2744'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -40,44 +40,42 @@
 
     <!-- Animated Train Journey -->
     <div class="train-track" aria-hidden="true">
-        <svg class="train-container" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <svg class="train-container" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
             <g id="train" class="train">
-                <!-- Modern train body (Hitachi Azuma style) -->
+                <!-- High-speed train (Shinkansen/TGV style) -->
                 <!-- Main body -->
-                <rect x="12" y="42" width="56" height="26" rx="3" fill="var(--rust)"/>
-                <!-- Aerodynamic front nose -->
-                <path d="M 68 55 L 78 50 L 78 64 L 68 59 Z" fill="var(--rust)"/>
-                <ellipse cx="78" cy="57" rx="2" ry="7" fill="var(--rust)"/>
-                <!-- Modern windows -->
-                <rect x="16" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="30" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="44" y="47" width="12" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <rect x="58" y="47" width="8" height="10" rx="1" fill="var(--cream)" opacity="0.9"/>
-                <!-- Front windscreen -->
-                <path d="M 68 47 L 76 50 L 76 54 L 68 52 Z" fill="var(--sky)" opacity="0.7"/>
-                <path d="M 68 60 L 76 60 L 76 64 L 68 62 Z" fill="var(--sky)" opacity="0.7"/>
-                <!-- Modern wheel bogies -->
-                <rect x="18" y="68" width="14" height="3" rx="1" fill="var(--navy)"/>
-                <rect x="46" y="68" width="14" height="3" rx="1" fill="var(--navy)"/>
-                <!-- Wheels -->
-                <circle cx="22" cy="72" r="4" fill="var(--navy)"/>
-                <circle cx="30" cy="72" r="4" fill="var(--navy)"/>
-                <circle cx="50" cy="72" r="4" fill="var(--navy)"/>
-                <circle cx="58" cy="72" r="4" fill="var(--navy)"/>
-                <!-- Yellow warning stripe (characteristic of modern UK trains) -->
-                <rect x="68" y="55" width="10" height="4" fill="#FFD700" opacity="0.8"/>
+                <rect x="20" y="35" width="65" height="22" rx="4" fill="var(--rust)"/>
+                <!-- Streamlined nose cone -->
+                <path d="M 85 46 Q 100 46 105 46 Q 102 40 98 37 Q 94 34 85 35 Z" fill="var(--rust)"/>
+                <path d="M 85 46 Q 100 46 105 46 Q 102 52 98 55 Q 94 58 85 57 Z" fill="var(--rust)"/>
+                <!-- Cockpit windscreen -->
+                <path d="M 85 41 L 95 43 L 95 49 L 85 47 Z" fill="var(--sky)" opacity="0.8"/>
+                <!-- Passenger windows -->
+                <rect x="26" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="38" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="50" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="62" y="40" width="10" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <rect x="74" y="40" width="8" height="8" rx="1" fill="var(--cream)" opacity="0.9"/>
+                <!-- Side stripe -->
+                <rect x="20" y="50" width="65" height="2" fill="var(--navy)" opacity="0.3"/>
+                <!-- Yellow safety stripe on nose -->
+                <ellipse cx="100" cy="46" rx="3" ry="8" fill="#FFD700" opacity="0.9"/>
+                <!-- Wheels/bogies (simplified) -->
+                <circle cx="30" cy="60" r="3.5" fill="var(--navy)"/>
+                <circle cx="45" cy="60" r="3.5" fill="var(--navy)"/>
+                <circle cx="60" cy="60" r="3.5" fill="var(--navy)"/>
+                <circle cx="75" cy="60" r="3.5" fill="var(--navy)"/>
             </g>
         </svg>
         <div class="track-line"></div>
         <div class="stations">
             <div class="station" data-year="2006-09" style="top: 10%;">York</div>
             <div class="station" data-year="2009-10" style="top: 22%;">Japan</div>
-            <div class="station" data-year="2010-15" style="top: 34%;">Gov Service</div>
+            <div class="station" data-year="2010-15" style="top: 34%;">Govt service</div>
             <div class="station" data-year="2015-16" style="top: 46%;">Parikrma</div>
             <div class="station" data-year="2017-21" style="top: 58%;">Policy Lab</div>
-            <div class="station" data-year="2019" style="top: 70%;">Class 13</div>
-            <div class="station" data-year="2021" style="top: 82%;">Best Start</div>
-            <div class="station" data-year="2021-now" style="top: 94%;">CPC</div>
+            <div class="station" data-year="2021" style="top: 70%;">Best Start</div>
+            <div class="station" data-year="2021-now" style="top: 82%;">CPC</div>
         </div>
     </div>
 
@@ -106,10 +104,10 @@
         <section class="section highlights">
             <h2>Career highlights</h2>
             <ul class="highlights-list">
-                <li>Led commercial programmes at Connected Places Catapult in rail, transport accessibility and business growth strategy, including leading Design to Deliver — a cross-Catapult programme helping SMEs use design to tackle sustainability challenges</li>
+                <li>Led commercial programmes at Connected Places Catapult in rail, transport accessibility and business growth strategy, including leading <a href="https://cp.catapult.org.uk/programme/design-to-deliver/" target="_blank" rel="noopener noreferrer">Design to Deliver</a> — a cross-Catapult programme helping SMEs use design to tackle sustainability challenges</li>
                 <li>Led the team supporting Andrea Leadsom MP to deliver <a href="https://www.gov.uk/government/publications/the-best-start-for-life-a-vision-for-the-1001-critical-days" target="_blank" rel="noopener noreferrer">The best start for life: a vision for the 1,001 critical days</a> (2021) — setting the framework for Family Hub early years pilots now operating across the country</li>
-                <li>Led the UK government's Policy Lab — my work was referenced in Mitchell Weiss's "We the Possibility" (Harvard Business Review Press, 2021). Had the honour of working with a vast range of policy reformers, including Andrea Siodmok, with whom we created the 'Styles of Government Action' and 'Government as a System' frameworks.</li>
-                <li>Convened the UK's first Active Travel Summit and published a routemap for sector change (2021)</li>
+                <li>Led the UK government's Policy Lab — my work was referenced in Mitchell Weiss's "We the Possibility" (Harvard Business Review Press, 2021). Had the honour of working with a vast range of policy reformers, including Andrea Siodmok, with whom we created the 'Styles of Government Action' and <a href="https://openpolicy.blog.gov.uk/2020/03/06/introducing-a-government-as-a-system-toolkit/" target="_blank" rel="noopener noreferrer">'Government as a System'</a> frameworks.</li>
+                <li>Convened the UK's first Active Travel Summit and published a <a href="https://cp.catapult.org.uk/news/active-travel-routemap-launched-at-first-active-travel-summit/" target="_blank" rel="noopener noreferrer">routemap for sector change</a> (2021)</li>
                 <li>Founding trustee of <a href="https://www.class13.org/" target="_blank" rel="noopener noreferrer">Class 13</a> since 2019, a charity working with teachers to address systemic racism in schools</li>
                 <li>Board member of <a href="https://publicvoice.uk/" target="_blank" rel="noopener noreferrer">Public Voice</a>, a community interest company running Healthwatch services across London</li>
                 <li>Volunteered with Parikrma Humanity Foundation in Bangalore (2015-16), developing their approach to alumni development and soft skills</li>
