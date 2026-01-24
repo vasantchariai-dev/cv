@@ -183,85 +183,14 @@ main {
   margin-bottom: var(--spacing-md);
 }
 
-/* Service Notice (Railway Timetable Alteration) - Compressed */
-.service-notice {
-  margin-bottom: var(--spacing-lg);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 3px double var(--navy);
-  border-left: 8px solid var(--rust);
-  background: repeating-linear-gradient(
-    0deg,
-    var(--cream),
-    var(--cream) 2px,
-    rgba(211, 84, 0, 0.03) 2px,
-    rgba(211, 84, 0, 0.03) 4px
-  );
-  max-width: 650px;
-  position: relative;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-
-.service-notice::before {
-  content: '━━━';
-  position: absolute;
-  top: -2px;
-  left: 16px;
-  font-size: 0.7rem;
-  color: var(--rust);
-  letter-spacing: 1px;
-}
-
-.service-notice::after {
-  content: '━━━';
-  position: absolute;
-  bottom: -2px;
-  right: 16px;
-  font-size: 0.7rem;
-  color: var(--rust);
-  letter-spacing: 1px;
-}
-
-[data-theme="dark"] .service-notice {
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(26, 39, 68, 0.4),
-    rgba(26, 39, 68, 0.4) 2px,
-    rgba(255, 107, 53, 0.05) 2px,
-    rgba(255, 107, 53, 0.05) 4px
-  );
-  border-color: var(--rust);
-}
-
-.notice-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-bottom: 6px;
-  font-weight: 700;
-  color: var(--rust);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.8px;
-  font-family: monospace;
-}
-
-.notice-icon {
-  font-size: 1rem;
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-
-.service-notice p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.5;
+/* AI Notice - Simple and Subtle */
+.ai-notice {
+  margin-top: var(--spacing-md);
+  font-size: 0.9rem;
+  font-style: italic;
   color: var(--text);
-  font-weight: 500;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
 }
 
 /* Time Tracker (Railway Departure Board Sign) */
@@ -783,24 +712,9 @@ ul {
     letter-spacing: 1px;
   }
 
-  /* Service notice compressed on mobile */
-  .service-notice {
-    padding: 8px var(--spacing-sm);
-    margin-bottom: var(--spacing-md);
-  }
-
-  .notice-header {
-    font-size: 0.7rem;
-    margin-bottom: 4px;
-  }
-
-  .notice-icon {
-    font-size: 0.9rem;
-  }
-
-  .service-notice p {
-    font-size: 0.8rem;
-    line-height: 1.4;
+  /* AI notice on mobile */
+  .ai-notice {
+    font-size: 0.85rem;
   }
 }
 
