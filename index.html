@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Snowstorm at Bjergvej</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #0a0a1a;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#game-container {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#ui-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+#score-bar {
+  position: absolute;
+  top: 8px; left: 8px; right: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-family: monospace;
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+  z-index: 20;
+}
+#mobile-controls {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 140px;
+  display: flex;
+  pointer-events: all;
+  z-index: 20;
+}
+#btn-left, #btn-right, #btn-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+#btn-left { border-radius: 12px 0 0 0; }
+#btn-right { border-left: none; }
+#btn-action { border-left: none; border-radius: 0 12px 0 0; background: rgba(255,200,50,0.1); }
+#start-screen, #gameover-screen {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,10,26,0.92);
+  z-index: 30;
+  pointer-events: all;
+  font-family: monospace;
+  color: #fff;
+  text-align: center;
+}
+#start-screen h1 {
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: #7ec8e3;
+}
+#start-screen p, #gameover-screen p {
+  font-size: 13px;
+  color: #aaa;
+  margin: 4px 16px;
+  line-height: 1.5;
+}
+.play-btn {
+  margin-top: 20px;
+  padding: 14px 40px;
+  font-size: 18px;
+  font-family: monospace;
+  background: #3a7;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.play-btn:active { background: #2a6; }
+#gameover-screen h2 { font-size: 20px; color: #e74; margin-bottom: 8px; }
+#gameover-screen .final-score { font-size: 28px; color: #fd5; margin: 8px 0; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="game"></canvas>
+  <div id="ui-overlay">
+    <div id="score-bar">
+      <span id="hud-score">Score: 0</span>
+      <span id="hud-items"></span>
+      <span id="hud-lives">Lives: 3</span>
+    </div>
+    <div id="mobile-controls">
+      <div id="btn-left">&#9664;</div>
+      <div id="btn-right">&#9654;</div>
+      <div id="btn-action">&#9650; Jump / Throw</div>
+    </div>
+  </div>
+  <div id="start-screen">
+    <h1>Snowstorm at Bjergvej</h1>
+    <p>Help Sara navigate the snowstorm!</p>
+    <p>Collect firewood for points, pick up burgers to throw at hungry Emily.</p>
+    <p>Avoid snowstorms and cats!</p>
+    <p style="margin-top:12px;color:#7ec8e3;">Mobile: Tap left/right to move, tap action to jump.<br>Hold action + direction to throw burger.</p>
+    <p style="color:#7ec8e3;">Desktop: Arrow keys + Space</p>
+    <button class="play-btn" id="btn-start">Play</button>
+  </div>
+  <div id="gameover-screen" class="hidden">
+    <h2>Game Over</h2>
+    <p id="gameover-reason"></p>
+    <div class="final-score" id="final-score">0</div>
+    <button class="play-btn" id="btn-restart">Play Again</button>
+  </div>
+</div>
+
+<script>
+// ─── CONSTANTS ───
+const GRAVITY = 0.55;
+const JUMP_FORCE = -9.5;
+const MOVE_SPEED = 3.2;
+const SCROLL_SPEED_BASE = 1.8;
+const GROUND_Y_RATIO = 0.72; // ground at 72% of canvas height
+const TILE = 16; // pixel art tile size
+
+// ─── CANVAS SETUP ───
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W, H, GROUND_Y, SCALE;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = Math.min(window.innerWidth, 480);
+  H = Math.min(window.innerHeight, 860);
+  SCALE = Math.floor(Math.min(W / 240, H / 400)) || 1;
+  canvas.width = W;
+  canvas.height = H;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  GROUND_Y = Math.floor(H * GROUND_Y_RATIO);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ─── PIXEL ART DRAWING HELPERS ───
+function drawPixels(px, py, pixels, scale) {
+  scale = scale || 2;
+  for (let row = 0; row < pixels.length; row++) {
+    for (let col = 0; col < pixels[row].length; col++) {
+      const c = pixels[row][col];
+      if (c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(
+          Math.floor(px + col * scale),
+          Math.floor(py + row * scale),
+          scale, scale
+        );
+      }
+    }
+  }
+}
+
+// ─── SPRITE DATA (pixel art grids) ───
+const C = {
+  skin: '#f5c6a0', skinD: '#d4a07a', hair: '#5c3317', hairD: '#3e2210',
+  flanR: '#c0392b', flanB: '#2c3e50', flanS: '#e74c3c', flanBS: '#34495e',
+  jean: '#2e5090', jeanD: '#1d3560', boot: '#3e2723', bootD: '#2a1a12',
+  white: '#fff', snow: '#d6eaf8', snowD: '#aed6f1', snowDD: '#85c1e9',
+  wood: '#8B5E3C', woodD: '#6B3F1F', woodL: '#A97C50',
+  bun: '#e8a735', bunD: '#c98520', meat: '#8B4513', lettuce: '#4CAF50',
+  catB: '#222', catW: '#eee', catG: '#888', catEye: '#4f4',
+  emilyHair: '#FFD700', emilyDress: '#9b59b6', emilySkin: '#f5c6a0',
+};
+
+// Sara sprite (16x20 pixels, facing right)
+function saraSprite(frame, facingRight) {
+  const _ = null;
+  const walkOffset = frame % 2 === 0;
+  const s = C.skin, h = C.hair, r = C.flanR, b = C.flanBS, j = C.jean, bt = C.boot, w = C.white;
+  const pixels = [
+    [_,_,_,_,_,h,h,h,h,h,h,_,_,_,_,_],
+    [_,_,_,_,h,h,h,h,h,h,h,h,_,_,_,_],
+    [_,_,_,h,h,h,h,h,h,h,h,h,_,_,_,_],
+    [_,_,_,h,s,s,s,s,s,s,s,h,_,_,_,_],
+    [_,_,_,s,s,w,s,s,s,w,s,s,_,_,_,_],
+    [_,_,_,s,s,C.hairD,s,s,s,C.hairD,s,s,_,_,_,_],
+    [_,_,_,s,s,s,s,C.skinD,s,s,s,s,_,_,_,_],
+    [_,_,_,_,s,s,C.skinD,C.skinD,C.skinD,s,s,_,_,_,_],
+    [_,_,_,_,_,r,r,r,r,r,_,_,_,_,_,_],
+    [_,_,_,_,r,r,b,r,b,r,r,_,_,_,_,_],
+    [_,_,_,_,r,r,b,r,b,r,r,_,_,_,_,_],
+    [_,_,_,_,r,r,r,r,r,r,r,_,_,_,_,_],
+    [_,_,_,s,_,r,r,r,r,r,_,s,_,_,_,_],
+    [_,_,_,s,_,_,r,r,r,_,_,s,_,_,_,_],
+    [_,_,_,_,_,j,j,j,j,j,_,_,_,_,_,_],
+    [_,_,_,_,_,j,j,_,j,j,_,_,_,_,_,_],
+    [_,_,_,_,_,j,j,_,j,j,_,_,_,_,_,_],
+    [_,_,_,_,bt,bt,bt,_,bt,bt,bt,_,_,_,_,_],
+  ];
+  if (walkOffset) {
+    pixels[16] = [_,_,_,_,j,j,_,_,_,j,j,_,_,_,_,_];
+    pixels[17] = [_,_,_,bt,bt,bt,_,_,bt,bt,bt,_,_,_,_,_];
+  }
+  if (!facingRight) {
+    for (let i = 0; i < pixels.length; i++) pixels[i] = pixels[i].slice().reverse();
+  }
+  return pixels;
+}
+
+// Snowstorm block (12x12)
+function snowstormSprite() {
+  const _ = null, s = C.snow, d = C.snowD, dd = C.snowDD, w = C.white;
+  return [
+    [_,_,d,s,s,s,s,s,s,d,_,_],
+    [_,d,s,w,s,s,s,s,w,s,d,_],
+    [d,s,s,s,s,dd,s,s,s,s,s,d],
+    [s,s,w,s,dd,dd,dd,s,w,s,s,s],
+    [s,s,s,dd,dd,w,dd,dd,s,s,s,s],
+    [s,s,dd,dd,w,w,w,dd,dd,s,s,s],
+    [s,s,s,dd,dd,w,dd,dd,s,s,s,s],
+    [s,s,w,s,dd,dd,dd,s,w,s,s,s],
+    [d,s,s,s,s,dd,s,s,s,s,s,d],
+    [_,d,s,w,s,s,s,s,w,s,d,_],
+    [_,_,d,s,s,s,s,s,s,d,_,_],
+    [_,_,_,d,d,d,d,d,d,_,_,_],
+  ];
+}
+
+// Firewood (10x8)
+function firewoodSprite() {
+  const _ = null, w = C.wood, d = C.woodD, l = C.woodL;
+  return [
+    [_,_,w,w,w,w,w,w,_,_],
+    [_,w,l,w,d,w,l,w,w,_],
+    [w,w,w,d,w,w,w,d,w,w],
+    [w,d,w,w,w,d,w,w,d,w],
+    [_,w,w,d,w,w,w,w,w,_],
+    [_,_,d,d,_,_,d,d,_,_],
+    [_,d,w,w,d,d,w,w,d,_],
+    [_,_,d,d,_,_,d,d,_,_],
+  ];
+}
+
+// Burger (10x8)
+function burgerSprite() {
+  const _ = null, b = C.bun, bd = C.bunD, m = C.meat, g = C.lettuce, w = C.white;
+  return [
+    [_,_,b,b,b,b,b,b,_,_],
+    [_,b,b,w,b,b,w,b,b,_],
+    [b,b,b,b,b,b,b,b,b,b],
+    [g,g,g,g,g,g,g,g,g,g],
+    [m,m,m,m,m,m,m,m,m,m],
+    [m,bd,m,m,bd,m,m,bd,m,m],
+    [_,bd,bd,bd,bd,bd,bd,bd,bd,_],
+    [_,_,bd,bd,bd,bd,bd,bd,_,_],
+  ];
+}
+
+// Cat (12x10)
+function catSprite(frame) {
+  const _ = null, b = C.catB, g = C.catG, e = C.catEye, w = C.catW;
+  const tail = frame % 2 === 0;
+  return [
+    [_,b,_,_,_,_,_,_,_,_,b,_],
+    [b,b,b,_,_,_,_,_,_,b,b,b],
+    [b,e,b,b,b,b,b,b,b,b,e,b],
+    [b,b,b,g,b,b,b,g,b,b,b,b],
+    [_,b,b,b,b,w,b,b,b,b,b,_],
+    [_,_,b,b,b,b,b,b,b,b,_,_],
+    [_,_,b,b,b,b,b,b,b,b,_,_],
+    [_,_,b,b,b,b,b,b,b,b,_,_],
+    [_,_,b,_,_,_,_,_,b,_,_,_],
+    [_,tail?b:_,b,_,_,_,_,_,b,_,tail?_:b,_],
+  ];
+}
+
+// Emily (14x20)
+function emilySprite(hungry) {
+  const _ = null, s = C.emilySkin, h = C.emilyHair, d = C.emilyDress, w = C.white, sd = C.skinD;
+  const mouth = hungry ? C.flanR : C.skinD;
+  return [
+    [_,_,_,_,h,h,h,h,h,h,_,_,_,_],
+    [_,_,_,h,h,h,h,h,h,h,h,_,_,_],
+    [_,_,h,h,h,h,h,h,h,h,h,h,_,_],
+    [_,_,h,h,h,h,h,h,h,h,h,h,_,_],
+    [_,_,h,s,s,s,s,s,s,s,s,h,_,_],
+    [_,_,s,s,w,s,s,s,w,s,s,s,_,_],
+    [_,_,s,s,C.hairD,s,s,s,C.hairD,s,s,s,_,_],
+    [_,_,s,s,s,s,sd,s,s,s,s,s,_,_],
+    [_,_,_,s,s,mouth,mouth,mouth,s,s,_,_,_,_],
+    [_,_,_,_,d,d,d,d,d,d,_,_,_,_],
+    [_,_,_,d,d,d,d,d,d,d,d,_,_,_],
+    [_,_,_,d,d,d,d,d,d,d,d,_,_,_],
+    [_,_,s,d,d,d,d,d,d,d,d,s,_,_],
+    [_,_,s,_,d,d,d,d,d,d,_,s,_,_],
+    [_,_,_,_,d,d,d,d,d,d,_,_,_,_],
+    [_,_,_,_,d,d,_,_,d,d,_,_,_,_],
+    [_,_,_,_,d,d,_,_,d,d,_,_,_,_],
+    [_,_,_,C.boot,C.boot,C.boot,_,_,C.boot,C.boot,C.boot,_,_,_],
+  ];
+}
+
+// Flying burger projectile (8x6)
+function burgerProjectileSprite() {
+  const _ = null, b = C.bun, m = C.meat, g = C.lettuce;
+  return [
+    [_,b,b,b,b,b,b,_],
+    [b,b,b,b,b,b,b,b],
+    [g,g,g,g,g,g,g,g],
+    [m,m,m,m,m,m,m,m],
+    [b,b,b,b,b,b,b,b],
+    [_,b,b,b,b,b,b,_],
+  ];
+}
+
+// ─── GAME STATE ───
+let game = {};
+
+function initGame() {
+  game = {
+    state: 'playing', // playing, gameover
+    score: 0,
+    lives: 3,
+    scrollSpeed: SCROLL_SPEED_BASE,
+    scrollOffset: 0,
+    distance: 0,
+    frame: 0,
+    sara: {
+      x: W * 0.3,
+      y: GROUND_Y - 36,
+      vy: 0,
+      w: 32, h: 36,
+      onGround: true,
+      facingRight: true,
+      walkFrame: 0,
+      firewood: 0,
+      burgers: 0,
+      invincible: 0,
+    },
+    platforms: [],
+    snowstorms: [],
+    firewoods: [],
+    burgerItems: [],
+    cats: [],
+    emilys: [],
+    projectiles: [],
+    particles: [],
+    snowflakes: initSnowflakes(),
+    spawnTimer: 0,
+    emilyTimer: 200,
+    difficultyTimer: 0,
+    bgTrees: initTrees(),
+    bgMountains: initMountains(),
+    keys: { left: false, right: false, action: false },
+    touchAction: false,
+  };
+  // initial platforms
+  for (let i = 0; i < 8; i++) {
+    game.platforms.push({
+      x: W * 0.5 + i * 120 + Math.random() * 60,
+      y: GROUND_Y - 50 - Math.random() * 80,
+      w: 50 + Math.random() * 40,
+    });
+  }
+}
+
+function initSnowflakes() {
+  const flakes = [];
+  for (let i = 0; i < 60; i++) {
+    flakes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1 + Math.random() * 2,
+      speed: 0.5 + Math.random() * 1.5,
+      drift: (Math.random() - 0.5) * 0.8,
+    });
+  }
+  return flakes;
+}
+
+function initTrees() {
+  const trees = [];
+  for (let i = 0; i < 12; i++) {
+    trees.push({
+      x: i * 80 + Math.random() * 40,
+      h: 30 + Math.random() * 50,
+      w: 15 + Math.random() * 10,
+    });
+  }
+  return trees;
+}
+
+function initMountains() {
+  const mts = [];
+  for (let i = 0; i < 6; i++) {
+    mts.push({
+      x: i * 160 + Math.random() * 80,
+      h: 60 + Math.random() * 80,
+      w: 100 + Math.random() * 60,
+    });
+  }
+  return mts;
+}
+
+// ─── INPUT HANDLING ───
+document.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft') game.keys.left = true;
+  if (e.code === 'ArrowRight') game.keys.right = true;
+  if (e.code === 'Space') { e.preventDefault(); game.keys.action = true; }
+});
+document.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft') game.keys.left = false;
+  if (e.code === 'ArrowRight') game.keys.right = false;
+  if (e.code === 'Space') game.keys.action = false;
+});
+
+// Mobile touch controls
+const btnLeft = document.getElementById('btn-left');
+const btnRight = document.getElementById('btn-right');
+const btnAction = document.getElementById('btn-action');
+
+function addTouchEvents(el, key) {
+  el.addEventListener('touchstart', e => { e.preventDefault(); game.keys[key] = true; }, { passive: false });
+  el.addEventListener('touchend', e => { e.preventDefault(); game.keys[key] = false; }, { passive: false });
+  el.addEventListener('touchcancel', e => { game.keys[key] = false; });
+}
+addTouchEvents(btnLeft, 'left');
+addTouchEvents(btnRight, 'right');
+
+// Action button: tap = jump, hold + direction = throw burger
+let actionTouchStart = 0;
+btnAction.addEventListener('touchstart', e => {
+  e.preventDefault();
+  game.keys.action = true;
+  actionTouchStart = Date.now();
+  // Jump immediately
+  if (game.sara.onGround) {
+    game.sara.vy = JUMP_FORCE;
+    game.sara.onGround = false;
+  }
+}, { passive: false });
+btnAction.addEventListener('touchend', e => {
+  e.preventDefault();
+  const held = Date.now() - actionTouchStart;
+  // If short tap and had a direction, throw burger
+  if (held < 300 && game.sara.burgers > 0 && (game.keys.left || game.keys.right)) {
+    throwBurger();
+  }
+  game.keys.action = false;
+}, { passive: false });
+btnAction.addEventListener('touchcancel', e => { game.keys.action = false; });
+
+// Desktop: spacebar throws if pressing direction
+let spaceDown = false;
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !spaceDown) {
+    spaceDown = true;
+    if (game.state === 'playing') {
+      if (game.sara.onGround) {
+        game.sara.vy = JUMP_FORCE;
+        game.sara.onGround = false;
+      }
+    }
+  }
+  // T key to throw burger on desktop
+  if (e.code === 'KeyT' && game.sara.burgers > 0) {
+    throwBurger();
+  }
+});
+document.addEventListener('keyup', e => {
+  if (e.code === 'Space') spaceDown = false;
+});
+
+function throwBurger() {
+  if (game.sara.burgers <= 0) return;
+  game.sara.burgers--;
+  const dir = game.sara.facingRight ? 1 : -1;
+  game.projectiles.push({
+    x: game.sara.x + (dir > 0 ? game.sara.w : -8),
+    y: game.sara.y + 8,
+    vx: dir * 6,
+    vy: -2,
+    w: 16, h: 12,
+    life: 120,
+  });
+}
+
+// ─── SPAWNING ───
+function spawnObstacles() {
+  game.spawnTimer++;
+  const diff = Math.min(game.distance / 3000, 1); // difficulty 0-1
+
+  // Snowstorms
+  if (game.spawnTimer % Math.max(40, 80 - Math.floor(diff * 40)) === 0) {
+    const elevated = Math.random() < 0.3;
+    game.snowstorms.push({
+      x: W + 20,
+      y: elevated ? GROUND_Y - 60 - Math.random() * 40 : GROUND_Y - 24,
+      w: 24, h: 24,
+      speed: game.scrollSpeed + Math.random() * 1.5,
+    });
+  }
+
+  // Firewood
+  if (game.spawnTimer % 90 === 0 && Math.random() < 0.6) {
+    game.firewoods.push({
+      x: W + 20,
+      y: GROUND_Y - 16 - Math.random() * 60,
+      w: 20, h: 16,
+    });
+  }
+
+  // Burger items
+  if (game.spawnTimer % 120 === 0 && Math.random() < 0.4) {
+    game.burgerItems.push({
+      x: W + 20,
+      y: GROUND_Y - 20 - Math.random() * 50,
+      w: 20, h: 16,
+    });
+  }
+
+  // Cats
+  if (game.spawnTimer % 150 === 0 && Math.random() < 0.35) {
+    game.cats.push({
+      x: W + 20,
+      y: GROUND_Y - 20,
+      w: 24, h: 20,
+      speed: 0.8 + Math.random() * 0.8,
+      frame: 0,
+    });
+  }
+
+  // Emily
+  game.emilyTimer--;
+  if (game.emilyTimer <= 0) {
+    game.emilys.push({
+      x: W + 20,
+      y: GROUND_Y - 36,
+      w: 28, h: 36,
+      hungry: true,
+      feedTimer: 300,
+      fed: false,
+      fadeOut: 0,
+    });
+    game.emilyTimer = 300 + Math.floor(Math.random() * 200);
+  }
+
+  // Platforms
+  if (game.spawnTimer % 100 === 0) {
+    game.platforms.push({
+      x: W + 20,
+      y: GROUND_Y - 50 - Math.random() * 80,
+      w: 40 + Math.random() * 50,
+    });
+  }
+}
+
+// ─── PARTICLES ───
+function addParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    game.particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 4,
+      vy: -Math.random() * 3 - 1,
+      life: 20 + Math.random() * 20,
+      color,
+      size: 2 + Math.random() * 2,
+    });
+  }
+}
+
+// ─── COLLISION DETECTION ───
+function boxCollide(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+// ─── UPDATE ───
+function update() {
+  if (game.state !== 'playing') return;
+
+  const sara = game.sara;
+  game.frame++;
+  game.distance += game.scrollSpeed;
+
+  // Difficulty ramp
+  game.difficultyTimer++;
+  if (game.difficultyTimer % 600 === 0) {
+    game.scrollSpeed = Math.min(game.scrollSpeed + 0.15, 4.5);
+  }
+
+  // Sara movement
+  if (game.keys.left) {
+    sara.x -= MOVE_SPEED;
+    sara.facingRight = false;
+    sara.walkFrame++;
+  }
+  if (game.keys.right) {
+    sara.x += MOVE_SPEED;
+    sara.facingRight = true;
+    sara.walkFrame++;
+  }
+
+  // Gravity
+  sara.vy += GRAVITY;
+  sara.y += sara.vy;
+
+  // Ground collision
+  if (sara.y + sara.h >= GROUND_Y) {
+    sara.y = GROUND_Y - sara.h;
+    sara.vy = 0;
+    sara.onGround = true;
+  }
+
+  // Platform collision
+  sara.onGround = sara.y + sara.h >= GROUND_Y;
+  for (const p of game.platforms) {
+    if (sara.vy > 0 &&
+        sara.x + sara.w > p.x && sara.x < p.x + p.w &&
+        sara.y + sara.h >= p.y && sara.y + sara.h <= p.y + 10) {
+      sara.y = p.y - sara.h;
+      sara.vy = 0;
+      sara.onGround = true;
+    }
+  }
+
+  // Keep sara on screen
+  if (sara.x < 0) sara.x = 0;
+  if (sara.x + sara.w > W) sara.x = W - sara.w;
+
+  // Sara pushed left by scroll - game over if pushed off
+  sara.x -= game.scrollSpeed * 0.3;
+  if (sara.x + sara.w < 0) {
+    gameOver('Swept away by the snowstorm!');
+    return;
+  }
+  if (sara.y > H) {
+    gameOver('Sara fell!');
+    return;
+  }
+
+  // Invincibility timer
+  if (sara.invincible > 0) sara.invincible--;
+
+  // Spawn
+  spawnObstacles();
+
+  // Update snowstorms
+  for (let i = game.snowstorms.length - 1; i >= 0; i--) {
+    const s = game.snowstorms[i];
+    s.x -= s.speed;
+    if (s.x + s.w < -20) { game.snowstorms.splice(i, 1); continue; }
+    if (sara.invincible <= 0 && boxCollide(sara, s)) {
+      sara.lives--;
+      addParticles(sara.x + sara.w/2, sara.y + sara.h/2, '#fff', 10);
+      if (sara.lives <= 0) {
+        gameOver('Frozen by the snowstorm!');
+        return;
+      }
+      sara.invincible = 90;
+      game.snowstorms.splice(i, 1);
+    }
+  }
+
+  // Update firewood
+  for (let i = game.firewoods.length - 1; i >= 0; i--) {
+    const f = game.firewoods[i];
+    f.x -= game.scrollSpeed;
+    if (f.x + f.w < -20) { game.firewoods.splice(i, 1); continue; }
+    if (boxCollide(sara, f)) {
+      sara.firewood++;
+      game.score += 50;
+      addParticles(f.x + f.w/2, f.y + f.h/2, C.wood, 6);
+      game.firewoods.splice(i, 1);
+    }
+  }
+
+  // Update burger items
+  for (let i = game.burgerItems.length - 1; i >= 0; i--) {
+    const b = game.burgerItems[i];
+    b.x -= game.scrollSpeed;
+    if (b.x + b.w < -20) { game.burgerItems.splice(i, 1); continue; }
+    if (boxCollide(sara, b)) {
+      sara.burgers++;
+      addParticles(b.x + b.w/2, b.y + b.h/2, C.bun, 6);
+      game.burgerItems.splice(i, 1);
+    }
+  }
+
+  // Update cats
+  for (let i = game.cats.length - 1; i >= 0; i--) {
+    const c = game.cats[i];
+    c.x -= game.scrollSpeed + c.speed;
+    c.frame++;
+    if (c.x + c.w < -20) { game.cats.splice(i, 1); continue; }
+    if (sara.invincible <= 0 && boxCollide(sara, c)) {
+      sara.lives--;
+      addParticles(sara.x + sara.w/2, sara.y + sara.h/2, C.catB, 8);
+      if (sara.lives <= 0) {
+        gameOver('Ambushed by a cat!');
+        return;
+      }
+      sara.invincible = 90;
+      game.cats.splice(i, 1);
+    }
+  }
+
+  // Update emilys
+  for (let i = game.emilys.length - 1; i >= 0; i--) {
+    const e = game.emilys[i];
+    e.x -= game.scrollSpeed * 0.5;
+    if (e.fed) {
+      e.fadeOut++;
+      if (e.fadeOut > 60) { game.emilys.splice(i, 1); continue; }
+    } else {
+      e.feedTimer--;
+      if (e.feedTimer <= 0 || e.x + e.w < -20) {
+        game.emilys.splice(i, 1);
+        continue;
+      }
+    }
+  }
+
+  // Update projectiles
+  for (let i = game.projectiles.length - 1; i >= 0; i--) {
+    const p = game.projectiles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08;
+    p.life--;
+    if (p.life <= 0 || p.x < -20 || p.x > W + 20) {
+      game.projectiles.splice(i, 1);
+      continue;
+    }
+    // Check emily hit
+    for (let j = game.emilys.length - 1; j >= 0; j--) {
+      const e = game.emilys[j];
+      if (!e.fed && boxCollide(p, e)) {
+        e.fed = true;
+        e.hungry = false;
+        game.score += 200;
+        addParticles(e.x + e.w/2, e.y + 10, C.bun, 10);
+        addParticles(e.x + e.w/2, e.y + 10, '#f0f', 6);
+        game.projectiles.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  // Update platforms (scroll)
+  for (let i = game.platforms.length - 1; i >= 0; i--) {
+    game.platforms[i].x -= game.scrollSpeed;
+    if (game.platforms[i].x + game.platforms[i].w < -20) {
+      game.platforms.splice(i, 1);
+    }
+  }
+
+  // Update particles
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.1;
+    p.life--;
+    if (p.life <= 0) game.particles.splice(i, 1);
+  }
+
+  // Snowflakes
+  for (const f of game.snowflakes) {
+    f.x += f.drift - game.scrollSpeed * 0.3;
+    f.y += f.speed;
+    if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+    if (f.x < -10) f.x = W + 10;
+  }
+
+  // BG trees scroll
+  for (const t of game.bgTrees) {
+    t.x -= game.scrollSpeed * 0.4;
+    if (t.x + t.w < -20) {
+      t.x = W + 20 + Math.random() * 60;
+      t.h = 30 + Math.random() * 50;
+    }
+  }
+
+  // BG mountains scroll
+  for (const m of game.bgMountains) {
+    m.x -= game.scrollSpeed * 0.15;
+    if (m.x + m.w < -40) {
+      m.x = W + 40 + Math.random() * 100;
+      m.h = 60 + Math.random() * 80;
+    }
+  }
+
+  // Score for distance
+  if (game.frame % 10 === 0) game.score += 1;
+
+  // Update HUD
+  document.getElementById('hud-score').textContent = 'Score: ' + game.score;
+  document.getElementById('hud-items').textContent =
+    '\uD83E\uDD6A' + sara.burgers + ' \uD83E\uDE93' + sara.firewood;
+  document.getElementById('hud-lives').textContent = 'Lives: ' + sara.lives;
+}
+
+function gameOver(reason) {
+  game.state = 'gameover';
+  document.getElementById('gameover-reason').textContent = reason;
+  document.getElementById('final-score').textContent = game.score;
+  document.getElementById('gameover-screen').classList.remove('hidden');
+}
+
+// ─── RENDER ───
+function render() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Sky gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+  skyGrad.addColorStop(0, '#1a1a3e');
+  skyGrad.addColorStop(0.5, '#2c3e6e');
+  skyGrad.addColorStop(1, '#4a6fa5');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Mountains (background)
+  for (const m of game.bgMountains) {
+    ctx.fillStyle = '#3a4a6a';
+    ctx.beginPath();
+    ctx.moveTo(m.x, GROUND_Y);
+    ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h);
+    ctx.lineTo(m.x + m.w, GROUND_Y);
+    ctx.fill();
+    // Snow cap
+    ctx.fillStyle = '#c8daf0';
+    ctx.beginPath();
+    ctx.moveTo(m.x + m.w * 0.35, GROUND_Y - m.h * 0.7);
+    ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h);
+    ctx.lineTo(m.x + m.w * 0.65, GROUND_Y - m.h * 0.7);
+    ctx.fill();
+  }
+
+  // Trees (midground)
+  for (const t of game.bgTrees) {
+    // Trunk
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(t.x + t.w/2 - 2, GROUND_Y - t.h * 0.4, 4, t.h * 0.4);
+    // Canopy (triangle layers)
+    ctx.fillStyle = '#2d5a3d';
+    for (let j = 0; j < 3; j++) {
+      const layerH = t.h * 0.35;
+      const layerW = t.w * (1 - j * 0.2);
+      const baseY = GROUND_Y - t.h * 0.3 - j * layerH * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(t.x + t.w/2, baseY - layerH);
+      ctx.lineTo(t.x + t.w/2 - layerW/2, baseY);
+      ctx.lineTo(t.x + t.w/2 + layerW/2, baseY);
+      ctx.fill();
+    }
+    // Snow on trees
+    ctx.fillStyle = '#e8f0f8';
+    for (let j = 0; j < 3; j++) {
+      const layerH = t.h * 0.35;
+      const layerW = t.w * (1 - j * 0.2) * 0.6;
+      const baseY = GROUND_Y - t.h * 0.3 - j * layerH * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(t.x + t.w/2, baseY - layerH);
+      ctx.lineTo(t.x + t.w/2 - layerW/2, baseY - layerH * 0.5);
+      ctx.lineTo(t.x + t.w/2 + layerW/2, baseY - layerH * 0.5);
+      ctx.fill();
+    }
+  }
+
+  // Ground
+  ctx.fillStyle = '#e8f0f8';
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+  // Ground detail line
+  ctx.fillStyle = '#c0d8e8';
+  ctx.fillRect(0, GROUND_Y, W, 2);
+  // Snow texture
+  ctx.fillStyle = '#d0e4f0';
+  for (let i = 0; i < W; i += 8) {
+    if ((i + Math.floor(game.scrollOffset)) % 16 < 8) {
+      ctx.fillRect(i, GROUND_Y + 4, 6, 2);
+    }
+  }
+
+  // Platforms
+  ctx.fillStyle = '#8B7355';
+  for (const p of game.platforms) {
+    ctx.fillRect(p.x, p.y, p.w, 6);
+    ctx.fillStyle = '#6B5335';
+    ctx.fillRect(p.x, p.y + 6, p.w, 3);
+    ctx.fillStyle = '#e8f0f8';
+    ctx.fillRect(p.x, p.y - 2, p.w, 2); // snow on top
+    ctx.fillStyle = '#8B7355';
+  }
+
+  // Snowstorms
+  for (const s of game.snowstorms) {
+    drawPixels(s.x, s.y, snowstormSprite(), 2);
+  }
+
+  // Firewood
+  for (const f of game.firewoods) {
+    drawPixels(f.x, f.y, firewoodSprite(), 2);
+    // Floating animation
+    f.y += Math.sin(game.frame * 0.05 + f.x) * 0.3;
+  }
+
+  // Burger items
+  for (const b of game.burgerItems) {
+    drawPixels(b.x, b.y, burgerSprite(), 2);
+    b.y += Math.sin(game.frame * 0.06 + b.x) * 0.3;
+  }
+
+  // Cats
+  for (const c of game.cats) {
+    drawPixels(c.x, c.y, catSprite(c.frame), 2);
+  }
+
+  // Emilys
+  for (const e of game.emilys) {
+    if (e.fadeOut > 0) {
+      ctx.globalAlpha = 1 - e.fadeOut / 60;
+    }
+    drawPixels(e.x, e.y, emilySprite(e.hungry), 2);
+    ctx.globalAlpha = 1;
+    // Hungry indicator
+    if (e.hungry && !e.fed) {
+      ctx.fillStyle = '#fff';
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'center';
+      const bounce = Math.sin(game.frame * 0.1) * 3;
+      ctx.fillText('HUNGRY!', e.x + e.w/2, e.y - 8 + bounce);
+    }
+    if (e.fed) {
+      ctx.fillStyle = '#4f4';
+      ctx.font = '11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('YUM!', e.x + e.w/2, e.y - 8 - e.fadeOut * 0.5);
+    }
+  }
+
+  // Projectiles
+  for (const p of game.projectiles) {
+    drawPixels(p.x, p.y, burgerProjectileSprite(), 2);
+  }
+
+  // Sara
+  const sara = game.sara;
+  if (sara.invincible > 0 && game.frame % 4 < 2) {
+    // Blink when invincible
+  } else {
+    drawPixels(sara.x, sara.y, saraSprite(sara.walkFrame, sara.facingRight), 2);
+  }
+  // Item indicators near Sara
+  if (sara.burgers > 0) {
+    ctx.fillStyle = C.bun;
+    ctx.fillRect(sara.x + sara.w + 2, sara.y, 6, 4);
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px monospace';
+    ctx.fillText(sara.burgers.toString(), sara.x + sara.w + 10, sara.y + 5);
+  }
+
+  // Particles
+  for (const p of game.particles) {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life / 40;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // Snowflakes
+  ctx.fillStyle = '#fff';
+  for (const f of game.snowflakes) {
+    ctx.globalAlpha = 0.6 + Math.sin(f.x * 0.1) * 0.3;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Road/path name
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('~ Bjergvej ~', W/2, GROUND_Y + 20);
+}
+
+// ─── GAME LOOP ───
+function gameLoop() {
+  update();
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+// ─── START / RESTART ───
+document.getElementById('btn-start').addEventListener('click', () => {
+  document.getElementById('start-screen').classList.add('hidden');
+  initGame();
+  gameLoop();
+});
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  document.getElementById('gameover-screen').classList.add('hidden');
+  initGame();
+});
+
+// Also allow tapping start screen
+document.getElementById('start-screen').addEventListener('touchstart', e => {
+  if (e.target.id !== 'btn-start') return;
+});
+</script>
+</body>
+</html>
