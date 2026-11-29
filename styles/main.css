@@ -38,7 +38,9 @@
   color-scheme: light;
 
   /* Type and layout */
-  --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Schibsted Grotesk: an open-licence Norwegian grotesque, chosen to echo
+     the commissioned rail faces (Vy Sans, DSB Via, Rail Alphabet 2) */
+  --font: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius: 20px;
   --gutter: 16px;
   --max: 68rem;
