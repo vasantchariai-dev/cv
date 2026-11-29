@@ -29,7 +29,7 @@ This file summarises https://vchari.uk/ for AI tools. The website is the source 
 
 ## What he believes
 
-- Innovation is best led locally. National bodies, catapults included, should connect places to networks and funding, not lead from the centre.
+- Innovation is best led locally. National bodies should connect places to networks and funding, not lead from the centre.
 - Good managers make good AI users. As AI makes it easy to produce more, the basics matter more: agreed records, clear decisions and proper checking.
 - Hold two views at once: test opposing ideas against each other and build something better than either.
 

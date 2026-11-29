@@ -387,34 +387,95 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   What I believe: information panels
+   What I believe: vitreous enamel station signs, screwed to the wall.
+   A painted rule inset from the edge, a screw in each corner and the odd
+   chip where the enamel has been knocked. Fixed colours: a sign is a sign,
+   day or night.
    -------------------------------------------------------------------------- */
-.panels {
+.plates {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   list-style: none;
   padding: 0;
 }
 
-@media (min-width: 48rem) {
-  .panels {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+@media (min-width: 52rem) {
+  .plates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start; /* signs come in different sizes */
+    gap: 1.75rem;
   }
 }
 
-.panel {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--board-bg);
-  color: var(--board-ink);
-  border: 1px solid var(--line);
-  border-top: 6px solid var(--orange);
+.plate {
+  --plate-bg: #0F2A52;
+  --plate-ink: #F7F4EF;
+  --plate-rule: #F7F4EF;
+  --plate-no: #F2926A;
+
+  position: relative;
+  padding: 2.4rem 2.1rem 2.5rem;
+  background: var(--plate-bg);
+  color: var(--plate-ink);
+  /* Painted rule inset 16px from the edge, a hairline edge, a faint wall shadow */
+  box-shadow:
+    inset 0 0 0 16px var(--plate-bg),
+    inset 0 0 0 18px var(--plate-rule),
+    0 0 0 1px var(--line),
+    0 1px 0 rgba(6, 21, 40, 0.25),
+    0 14px 22px -16px rgba(6, 21, 40, 0.6);
 }
 
-.panel__title {
-  font-size: 1.3rem;
+.plate--cream {
+  --plate-bg: #FFF8EC;
+  --plate-ink: #0F2A52;
+  --plate-rule: #0F2A52;
+  --plate-no: #B4461B;
+}
+
+/* A knock in the enamel, showing the dark steel underneath */
+.plate--cream::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 28%;
+  width: 7px;
+  height: 22px;
+  background: #1B2430;
+  clip-path: polygon(100% 0, 100% 100%, 45% 82%, 10% 60%, 30% 38%, 15% 18%);
+}
+
+.plate__no {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--plate-no);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.plate__title {
+  font-size: 1.35rem;
   margin-bottom: 0.75rem;
+}
+
+/* Four slotted screws, one in each corner */
+.plate__screws {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --screw: radial-gradient(circle, #8F8879 0 1.5px, #D9D3C6 2px 4px, rgba(6, 21, 40, 0.35) 4.5px, transparent 5.5px);
+  background:
+    var(--screw) left 2px top 2px / 12px 12px no-repeat,
+    var(--screw) right 2px top 2px / 12px 12px no-repeat,
+    var(--screw) left 2px bottom 2px / 12px 12px no-repeat,
+    var(--screw) right 2px bottom 2px / 12px 12px no-repeat;
+}
+
+@media (forced-colors: active) {
+  .plate {
+    border: 3px double CanvasText;
+  }
 }
 
 /* --------------------------------------------------------------------------
