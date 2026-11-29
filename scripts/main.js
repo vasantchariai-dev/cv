@@ -1,300 +1,172 @@
 /**
- * Vasant Chari Personal Website
- * Interactive features with Scandinavian railway poster aesthetic
+ * vchari.uk — small progressive enhancements.
+ * The page works fully without this file; it adds:
+ *   1. the day and night signal switch (remembers your choice)
+ *   2. a live clock on the departures board
+ *   3. the hidden surprise at the end of the route line
  */
+(function () {
+  'use strict';
 
-// ==========================================================================
-// Theme Toggle (Railway Signal)
-// ==========================================================================
+  var root = document.documentElement;
+  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const initThemeToggle = () => {
-  const toggle = document.getElementById('theme-toggle');
-  const toggleLabel = document.getElementById('toggle-label');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+  /* ------------------------------------------------------------------
+     1. Day and night signal switch
+     ------------------------------------------------------------------ */
+  function savedTheme() {
+    try { return localStorage.getItem('theme'); } catch (e) { return null; }
+  }
 
-  // Check for saved theme preference or use system preference
-  const getTheme = () => {
-    const saved = localStorage.getItem('theme');
-    if (saved) return saved;
+  function currentTheme() {
+    var set = root.getAttribute('data-theme');
+    if (set === 'dark' || set === 'light') return set;
     return prefersDark.matches ? 'dark' : 'light';
-  };
+  }
 
-  // Update label text
-  const updateLabel = (theme) => {
-    if (toggleLabel) {
-      toggleLabel.textContent = theme === 'dark' ? 'Night' : 'Day';
-    }
-  };
+  function initThemeSwitch() {
+    var button = document.querySelector('[data-theme-toggle]');
+    if (!button) return;
 
-  // Set theme
-  const setTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-    updateLabel(theme);
-  };
+    var themeColours = document.querySelectorAll('meta[name="theme-color"]');
 
-  // Initialize theme
-  setTheme(getTheme());
-
-  // Toggle theme on button click
-  toggle.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-  });
-
-  // Listen for system preference changes
-  prefersDark.addEventListener('change', (e) => {
-    if (!localStorage.getItem('theme')) {
-      setTheme(e.matches ? 'dark' : 'light');
-    }
-  });
-};
-
-// ==========================================================================
-// Scroll-Triggered Train Animation
-// ==========================================================================
-
-const initTrainAnimation = () => {
-  const train = document.querySelector('.train-container');
-  const stations = document.querySelectorAll('.station');
-
-  if (!train) return;
-
-  let lastScrollPosition = 0;
-  let ticking = false;
-
-  const updateTrainPosition = () => {
-    // Calculate scroll percentage
-    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrolled = window.pageYOffset;
-    const scrollPercent = scrollHeight > 0 ? scrolled / scrollHeight : 0;
-
-    // Check if mobile (horizontal) or desktop (vertical)
-    const isMobile = window.innerWidth <= 768;
-
-    if (isMobile) {
-      // Horizontal movement on mobile (5% to 85% of viewport width)
-      const trackStart = 5;
-      const trackEnd = 85;
-      const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
-      train.style.left = `${trainPosition}%`;
-      train.style.top = '50%';
-      train.style.transform = 'translate(0, -50%)';
-    } else {
-      // Vertical movement on desktop (10% to 90% of viewport height)
-      const trackStart = 10;
-      const trackEnd = 90;
-      const trainPosition = trackStart + (scrollPercent * (trackEnd - trackStart));
-      train.style.top = `${trainPosition}vh`;
-      train.style.left = '50%';
-      train.style.transform = 'translateX(-50%)';
-
-      // Highlight nearest station (desktop only)
-      stations.forEach((station) => {
-        const stationTop = parseFloat(station.style.top);
-        const distance = Math.abs(stationTop - trainPosition);
-
-        if (distance < 5) {
-          station.classList.add('active');
-        } else {
-          station.classList.remove('active');
-        }
+    function sync() {
+      var theme = currentTheme();
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+      themeColours.forEach(function (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#0F2A52' : '#F7F4EF');
       });
     }
 
-    ticking = false;
-  };
+    button.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
 
-  const onScroll = () => {
-    lastScrollPosition = window.pageYOffset;
+    // Follow the system setting until the visitor makes their own choice
+    prefersDark.addEventListener('change', function () {
+      if (!savedTheme()) sync();
+    });
 
-    if (!ticking) {
-      window.requestAnimationFrame(updateTrainPosition);
-      ticking = true;
+    button.hidden = false;
+    sync();
+  }
+
+  /* ------------------------------------------------------------------
+     2. Departures board clock (London time)
+     ------------------------------------------------------------------ */
+  function initClock() {
+    var clock = document.querySelector('[data-clock]');
+    if (!clock || !window.Intl) return;
+
+    var format = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/London'
+    });
+
+    function tick() { clock.textContent = format.format(new Date()); }
+    tick();
+    clock.hidden = false;
+    setInterval(tick, 15000);
+  }
+
+  /* ------------------------------------------------------------------
+     3. The surprise: a two-tone horn, a service that runs the route,
+        and a short message. Built with the Web Audio API, so there is
+        no sound file to download. Has a short cooldown.
+     ------------------------------------------------------------------ */
+  var messages = [
+    'Toot toot! The next stop could be a chat with you.',
+    'All aboard. Mind the gap between strategy and delivery.',
+    'This service is running joyfully on time.'
+  ];
+
+  var audio = null;
+
+  function playHorn() {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audio = audio || new AudioCtx();
+    if (audio.state === 'suspended') audio.resume();
+
+    var master = audio.createGain();
+    master.gain.value = 0.07;
+    var filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1500;
+    filter.connect(master);
+    master.connect(audio.destination);
+
+    // A soft major chord, like a modern multi-tone horn
+    var chord = [277.18, 349.23, 415.3];
+
+    function blast(start, length) {
+      var envelope = audio.createGain();
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(1, start + 0.05);
+      envelope.gain.setValueAtTime(1, start + length - 0.12);
+      envelope.gain.linearRampToValueAtTime(0, start + length);
+      envelope.connect(filter);
+
+      chord.forEach(function (frequency) {
+        var osc = audio.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = frequency;
+        osc.connect(envelope);
+        osc.start(start);
+        osc.stop(start + length + 0.05);
+      });
     }
-  };
 
-  // Check if user prefers reduced motion
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  if (!prefersReducedMotion.matches) {
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateTrainPosition, { passive: true });
-    updateTrainPosition(); // Initial position
+    var now = audio.currentTime + 0.02;
+    blast(now, 0.35);
+    blast(now + 0.5, 0.9);
   }
-};
 
-// ==========================================================================
-// Train Whistle Easter Egg
-// ==========================================================================
+  function initSurprise() {
+    var button = document.querySelector('[data-surprise]');
+    var route = document.querySelector('.route');
+    var toast = document.querySelector('[data-toast]');
+    if (!button || !route || !toast) return;
 
-const initTrainWhistle = () => {
-  const train = document.querySelector('.train-container');
-  if (!train) return;
+    var lastFired = 0;
+    var next = 0;
+    var hideTimer = null;
+    var clearTimer = null;
 
-  let lastWhistleTime = 0;
-  const cooldownMs = 3000; // 3 second cooldown
+    button.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastFired < 3000) return;
+      lastFired = now;
 
-  train.addEventListener('click', () => {
-    const now = Date.now();
+      playHorn();
 
-    // Check cooldown
-    if (now - lastWhistleTime < cooldownMs) return;
-
-    lastWhistleTime = now;
-
-    // Try to play audio if file exists
-    const audio = new Audio('assets/sounds/whistle.mp3');
-    audio.volume = 0.3;
-
-    audio.play().catch(() => {
-      // If audio doesn't exist or fails to play, show visual feedback
-      console.log('🚂 Choo choo!');
-    });
-
-    // Visual feedback
-    train.style.transform = 'translateX(-50%) scale(1.1)';
-    setTimeout(() => {
-      train.style.transform = 'translateX(-50%) scale(1)';
-    }, 200);
-  });
-
-  // Add visual hint on hover
-  train.setAttribute('title', 'Click for a surprise! 🚂');
-};
-
-// ==========================================================================
-// Load Currently Section from JSON
-// ==========================================================================
-
-const loadCurrentlySection = async () => {
-  const list = document.getElementById('currently-list');
-  if (!list) return;
-
-  try {
-    const response = await fetch('data/currently.json');
-    if (!response.ok) throw new Error('Failed to load currently.json');
-
-    const data = await response.json();
-
-    list.innerHTML = data.items.map(item => `<li>${item}</li>`).join('');
-  } catch (error) {
-    // Fallback to default content if JSON fails to load
-    console.warn('Could not load currently.json, using fallback content');
-    list.innerHTML = `
-      <li>"The Power Broker" by Robert Caro</li>
-      <li>The sociology of railways</li>
-      <li>AI in general</li>
-    `;
-  }
-};
-
-// ==========================================================================
-// Last Updated Timestamp
-// ==========================================================================
-
-const initLastUpdated = () => {
-  const element = document.getElementById('last-updated');
-  if (!element) return;
-
-  // You can manually update this date, or use build tools to inject it
-  const lastModified = document.lastModified;
-  const date = new Date(lastModified);
-
-  // Format: "23 January 2026"
-  const formatted = date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
-
-  element.textContent = formatted;
-};
-
-// ==========================================================================
-// Smooth Scroll for Links
-// ==========================================================================
-
-const initSmoothScroll = () => {
-  // Only apply smooth scroll if user hasn't requested reduced motion
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (prefersReducedMotion.matches) return;
-
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      const href = this.getAttribute('href');
-      if (href === '#') return;
-
-      e.preventDefault();
-      const target = document.querySelector(href);
-
-      if (target) {
-        target.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
+      if (!reducedMotion.matches) {
+        route.classList.remove('is-running');
+        void route.offsetWidth; // restart the animation
+        route.classList.add('is-running');
       }
-    });
-  });
-};
 
-// ==========================================================================
-// Keyboard Navigation Enhancement
-// ==========================================================================
+      clearTimeout(hideTimer);
+      clearTimeout(clearTimer);
+      toast.textContent = messages[next];
+      next = (next + 1) % messages.length;
+      toast.classList.add('is-visible');
 
-const initKeyboardNav = () => {
-  // Add keyboard shortcut for theme toggle (Ctrl/Cmd + D)
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'd') {
-      e.preventDefault();
-      document.getElementById('theme-toggle').click();
-    }
-  });
-};
-
-// ==========================================================================
-// Performance Observer (Optional)
-// ==========================================================================
-
-const initPerformanceLogging = () => {
-  if ('PerformanceObserver' in window && window.location.hostname === 'localhost') {
-    // Log performance metrics in development
-    const observer = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        if (entry.entryType === 'largest-contentful-paint') {
-          console.log('LCP:', entry.renderTime || entry.loadTime);
-        }
-      }
+      hideTimer = setTimeout(function () {
+        toast.classList.remove('is-visible');
+        clearTimer = setTimeout(function () { toast.textContent = ''; }, 400);
+      }, 4000);
     });
 
-    observer.observe({ entryTypes: ['largest-contentful-paint'] });
-  }
-};
-
-// ==========================================================================
-// Initialize All Features
-// ==========================================================================
-
-const init = () => {
-  // Wait for DOM to be ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-    return;
+    button.hidden = false;
   }
 
-  // Initialize all features
-  initThemeToggle();
-  initTrainAnimation();
-  initTrainWhistle();
-  loadCurrentlySection();
-  initLastUpdated();
-  initSmoothScroll();
-  initKeyboardNav();
-  initPerformanceLogging();
-
-  console.log('🚂 All aboard! Website initialized.');
-};
-
-// Start the application
-init();
+  initThemeSwitch();
+  initClock();
+  initSurprise();
+})();

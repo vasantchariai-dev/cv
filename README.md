@@ -1,226 +1,78 @@
 # vchari.uk
 
-Personal profile website for Vasant Chari - an innovation, delivery and strategy leader.
+Personal website for Vasant Chari: joyful innovation, delivery and strategy leader.
 
-Built with AI assistance as an experiment in using technology to create distinctive, human-centered design.
+Made with AI, checked by me. It is a plain static site (HTML, CSS and a little JavaScript), with no build step and no framework.
 
-## Design Philosophy
+## Look and feel
 
-This site draws inspiration from **Scandinavian railway posters** of the 1950s-70s, featuring:
+Modern Scandinavian rail (think Vy, SJ, DSB), option C: deep blue and orange.
 
-- Bold, limited colour palette (navy, rust, cream, sky blue)
-- Strong geometric shapes and clean lines
-- Confident sans-serif typography (DM Sans)
-- Stylised train illustrations
-- Plenty of white space
-- Flat design aesthetic
+| Role | Colour | Hex |
+| --- | --- | --- |
+| Structure, headings, route line | Deep blue | `#0F2A52` |
+| Accent, current stop, status pills | Orange | `#E2622A` |
+| Page background | Warm off-white | `#F7F4EF` |
+| Supporting text | Muted blue-grey | `#4A5A72` |
 
-## Features
+Two darker or lighter oranges (`#B4461B` by day, `#F2926A` by night) are used only where orange text has to meet WCAG AA contrast at normal sizes. Night mode uses the same palette, flipped.
 
-### Interactive Elements
-
-1. **Scroll-triggered train animation** - A geometric train travels down the page as you scroll, stopping at career milestone "stations"
-2. **Dark/light mode toggle** - Styled as a railway signal that switches between day and night modes
-3. **Train whistle easter egg** - Click the train for a delightful surprise (with cooldown)
-4. **Auto-updating timestamp** - Shows when the site was last updated
-5. **Easy content updates** - The "Currently" section loads from a JSON file for quick updates
-
-### Accessibility
-
-- Semantic HTML5 structure
-- ARIA labels where appropriate
-- Keyboard navigation support (Ctrl/Cmd + D toggles theme)
-- Respects `prefers-reduced-motion` for animations
-- High contrast mode support
-- Focus indicators for keyboard navigation
-- Proper heading hierarchy
-
-### Performance
-
-- Static HTML/CSS/JS - no framework overhead
-- Minimal dependencies (only Google Fonts)
-- Optimized for fast loading
-- Progressive enhancement approach
-- Mobile-first responsive design
-
-## Project Structure
+## Files
 
 ```
-/
-├── index.html              # Main HTML file
-├── styles/
-│   └── main.css           # All styles with CSS custom properties
-├── scripts/
-│   └── main.js            # Interactive features
-├── assets/
-│   ├── images/            # (Currently using inline SVG)
-│   └── sounds/            # Train whistle sound file
-│       └── README.md      # Instructions for adding audio
-├── data/
-│   └── currently.json     # Easy-to-update "currently" section
-└── README.md              # This file
+index.html                    the whole page, in page order
+styles/main.css               all styles; colours are tokens at the top
+scripts/main.js               day/night switch, board clock, the surprise
+assets/images/favicon.svg     tab icon
+assets/images/apple-touch-icon.png
+assets/images/share.png       1200 x 630 preview for LinkedIn and others
+llms.txt                      plain summary for AI tools
+robots.txt, sitemap.xml       for search engines
 ```
 
-## Quick Start
+The page works without JavaScript. The script only adds the day/night switch, the clock on the departures board and the surprise.
 
-### Local Development
+## Making common updates
 
-1. Clone the repository
-2. Open `index.html` in a browser
-3. That's it! No build process needed.
+All of these are edits to `index.html`. Each place is marked with a comment.
 
-For a local server (recommended):
+- **Currently**: edit the list between `<!-- CURRENTLY:START -->` and `<!-- CURRENTLY:END -->`.
+- **Time counter**: edit the two `<dd>` values in the footer sign ("14 mins", "45 mins").
+- **Last signal**: edit the `<time>` element at the bottom of the footer. Change both the `datetime` attribute and the visible date. Also update `lastmod` in `sitemap.xml`.
+- **Departures**: each project is one `<li class="departure">`. Status pills are `pill--on-time` or `pill--in-progress`.
+- **Writing**: newest first. There is a commented-out line ready for "Back to basics: leadership in the age of genAI".
+- **lead2vibe**: there is a commented-out link ready for when the page is live.
+- **Route line**: each stop is one `<li class="stop">`. The current stop has `stop--current` and `aria-current="step"`. If you add or remove a stop, change `repeat(7, ...)` in `.route` and the `650%` in the `service-run` animation in `main.css` (it is `(stops - 1) x 100% + 50%`).
 
-```bash
-# Using Python
-python -m http.server 8000
+If you change the header wording, also update the page title, the description and share tags in `<head>`, the structured data block, and `llms.txt`, so previews and AI tools stay accurate. If you change the header text or route, regenerate `share.png`.
 
-# Using Node.js
-npx serve
+## Accessibility
 
-# Using PHP
-php -S localhost:8000
-```
+Aiming for WCAG 2.2 AA. Checked with axe-core at desktop and phone widths, by day and by night, with no violations.
 
-Then visit `http://localhost:8000`
+- The route line is an ordered list that screen readers read in full. The current stop is marked with `aria-current`. On small screens it scrolls sideways and can be scrolled with the keyboard.
+- The day/night switch is a real button with a pressed state, and it follows the system setting until a visitor chooses.
+- Animation is switched off for people who ask for reduced motion.
+- Every interactive target is at least 44 pixels tall.
 
-### Updating Content
+## Hosting on GitHub Pages with vchari.uk
 
-#### Currently Section
+1. Merge this branch into `main`.
+2. In the repository, go to **Settings → Pages**, set the source to **Deploy from a branch**, choose `main` and `/ (root)`.
+3. Under **Custom domain**, enter `vchari.uk`, save, and tick **Enforce HTTPS** once the DNS check passes.
+4. At your domain registrar, add four `A` records for `vchari.uk` pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and a `CNAME` record for `www` pointing to `vasantchariai-dev.github.io`.
 
-Edit `data/currently.json`:
+### Serving other projects at vchari.uk/project-name
 
-```json
-{
-  "items": [
-    "Your first item",
-    "Your second item",
-    "Your third item"
-  ],
-  "lastUpdated": "2026-01-23"
-}
-```
+GitHub only puts other repositories under your domain automatically when the domain belongs to your account's *user site*, which is a repository named exactly `vasantchariai-dev.github.io`. To get `vchari.uk/uk-intel-map`:
 
-#### Other Content
+1. Rename this repository to `vasantchariai-dev.github.io` (Settings → General), then set the custom domain to `vchari.uk` as above.
+2. Any other repository with Pages switched on and **no custom domain of its own** is then served at `vchari.uk/<repository-name>`. `uk-intel-map` would appear at `vchari.uk/uk-intel-map`, and the old `vasantchariai-dev.github.io/uk-intel-map` address redirects there.
+3. Behind the beans currently has its own custom domain, `behindthebeans.vchari.uk`. A repository can only have one address, so to move it to `vchari.uk/behindthebeans` you would remove that custom domain and make sure the repository is named `behindthebeans`. The subdomain would then stop working unless you set up a redirect at your registrar.
 
-Edit the HTML directly in `index.html`. The semantic structure makes it easy to find and update sections.
+Once that is done, the links in the departures board can point straight at the `vchari.uk/...` addresses.
 
-## Deployment
+## Later, not in this build
 
-### GitHub Pages
-
-1. Push your code to GitHub
-2. Go to Settings → Pages
-3. Select your branch (usually `main`)
-4. Save and wait a few minutes
-5. Your site will be live at `https://yourusername.github.io/repository-name/`
-
-### Netlify
-
-1. Push your code to GitHub/GitLab/Bitbucket
-2. Connect your repository to Netlify
-3. Build settings:
-   - Build command: (leave empty)
-   - Publish directory: `/`
-4. Deploy!
-
-Or use Netlify Drop:
-- Drag and drop the entire folder to [app.netlify.com/drop](https://app.netlify.com/drop)
-
-### Vercel
-
-1. Push your code to GitHub/GitLab/Bitbucket
-2. Import your repository to Vercel
-3. Build settings:
-   - Framework Preset: Other
-   - Build command: (leave empty)
-   - Output directory: `./`
-4. Deploy!
-
-### Custom Domain
-
-After deploying to Netlify/Vercel/GitHub Pages:
-
-1. Add your custom domain in the platform settings
-2. Update your DNS records:
-   - For root domain: Add A record or ALIAS
-   - For subdomain: Add CNAME record
-3. Enable HTTPS (usually automatic)
-
-## Browser Support
-
-- Modern browsers (Chrome, Firefox, Safari, Edge)
-- Graceful degradation for older browsers
-- Works without JavaScript (progressive enhancement)
-
-## Performance Targets
-
-- Lighthouse Performance: 100
-- First Contentful Paint: < 1s
-- Largest Contentful Paint: < 2.5s
-- Total Blocking Time: < 200ms
-
-## Customization
-
-### Colors
-
-Edit CSS custom properties in `styles/main.css`:
-
-```css
-:root {
-  --navy: #1a2744;
-  --rust: #d35400;
-  --cream: #f5f2eb;
-  --sky: #5dade2;
-  --text: #2c3e50;
-}
-```
-
-### Typography
-
-Change the font family by updating the Google Fonts link in `index.html` and the CSS variable:
-
-```css
-:root {
-  --font-base: 'Your Font', sans-serif;
-}
-```
-
-### Train Stations
-
-Edit the station positions and labels in `index.html`:
-
-```html
-<div class="station" data-year="2021" style="top: 70%;">Your Label</div>
-```
-
-## Optional Enhancements
-
-### Train Whistle Sound
-
-Add a `whistle.mp3` file to `assets/sounds/` for the audio easter egg. See `assets/sounds/README.md` for details.
-
-### Analytics
-
-Add your analytics code before the closing `</body>` tag in `index.html`.
-
-### Contact Form
-
-Consider integrating:
-- [Formspree](https://formspree.io/)
-- [Netlify Forms](https://www.netlify.com/products/forms/)
-- [Getform](https://getform.io/)
-
-## License
-
-This website was built for Vasant Chari. Feel free to use the code structure and design patterns for your own projects, but please replace the personal content.
-
-## Credits
-
-- Built with AI assistance (Claude)
-- Inspired by mid-century Scandinavian railway posters
-- Font: [DM Sans](https://fonts.google.com/specimen/DM+Sans) by Colophon Foundry
-
-## Questions?
-
-For issues or questions about the code, please open an issue on GitHub.
+- A "For website" email gateway tag that updates Currently.
+- A "how this was made" page.

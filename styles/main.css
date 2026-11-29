@@ -1,787 +1,924 @@
 /* ==========================================================================
-   Scandinavian Railway Poster Aesthetic
+   vchari.uk — modern Scandinavian rail style, option C (deep blue and orange)
+   Think Vy, SJ, DSB: white space, big friendly type, rounded cards,
+   clear wayfinding. Flat colour, no gradients or shadows.
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   Colour tokens
+   The four brand colours, plus accessible variants of orange for text
+   (brand orange is only used for text at large sizes, or as a fill).
+   -------------------------------------------------------------------------- */
 :root {
-  /* Color palette - inspired by mid-century Scandinavian railway posters */
-  --navy: #1a2744;
-  --rust: #d35400;
-  --cream: #f5f2eb;
-  --sky: #5dade2;
-  --text: #2c3e50;
+  --blue: #0F2A52;        /* structure, headings, route line */
+  --orange: #E2622A;      /* accent, current stop, status pills */
+  --paper: #F7F4EF;       /* page background */
+  --slate: #4A5A72;       /* supporting text */
 
-  /* Spacing */
-  --spacing-xs: 0.5rem;
-  --spacing-sm: 1rem;
-  --spacing-md: 2rem;
-  --spacing-lg: 4rem;
-  --spacing-xl: 6rem;
+  --bg: var(--paper);
+  --surface: #FFFFFF;
+  --ink: var(--blue);
+  --muted: var(--slate);
+  --structure: var(--blue);
+  --accent: var(--orange);
+  --accent-ink: #B4461B;  /* orange text at body size: 4.8:1 on paper */
+  --accent-tint: #FBE4D9;
+  --line: rgba(15, 42, 82, 0.14);
+  --unlit: rgba(247, 244, 239, 0.22);
 
-  /* Typography */
-  --font-base: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --line-height-tight: 1.2;
-  --line-height-normal: 1.6;
+  --board-bg: var(--blue);
+  --board-ink: var(--paper);
+  --board-muted: #B7C2D4;
+  --board-figure: #F2926A;
 
-  /* Layout */
-  --max-width: 800px;
-  --sidebar-width: 120px;
+  --button-bg: var(--blue);
+  --button-ink: var(--paper);
+  --button-hover: #1D4078;
+
+  color-scheme: light;
+
+  /* Type and layout */
+  --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 20px;
+  --gutter: 16px;
+  --max: 68rem;
 }
 
-/* Dark mode colors */
-[data-theme="dark"] {
-  --navy: #f5f2eb;
-  --cream: #1a2744;
-  --text: #e8e6e3;
-  --rust: #ff6b35;
-  --sky: #7ec8e3;
+/* Night: same palette, flipped. Applies when the system asks for dark
+   (unless the visitor chose day), or when the visitor chose night. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--blue);
+    --surface: #16365F;
+    --ink: var(--paper);
+    --muted: #B7C2D4;
+    --structure: var(--paper);
+    --accent-ink: #F2926A;
+    --accent-tint: rgba(226, 98, 42, 0.2);
+    --line: rgba(247, 244, 239, 0.16);
+    --board-bg: #0A1D3A;
+    --button-bg: var(--paper);
+    --button-ink: var(--blue);
+    --button-hover: #FFFFFF;
+    color-scheme: dark;
+  }
 }
 
-/* ==========================================================================
-   Base Styles
-   ========================================================================== */
+:root[data-theme="dark"] {
+  --bg: var(--blue);
+  --surface: #16365F;
+  --ink: var(--paper);
+  --muted: #B7C2D4;
+  --structure: var(--paper);
+  --accent-ink: #F2926A;
+  --accent-tint: rgba(226, 98, 42, 0.2);
+  --line: rgba(247, 244, 239, 0.16);
+  --board-bg: #0A1D3A;
+  --button-bg: var(--paper);
+  --button-ink: var(--blue);
+  --button-hover: #FFFFFF;
+  color-scheme: dark;
+}
 
-* {
-  margin: 0;
-  padding: 0;
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  font-family: var(--font-base);
-  line-height: var(--line-height-normal);
-  color: var(--text);
-  background-color: var(--cream);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
 }
 
-/* ==========================================================================
-   Typography
-   ========================================================================== */
+h1, h2, h3, p, ul, ol, dl, dd {
+  margin: 0;
+}
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   font-weight: 700;
-  line-height: var(--line-height-tight);
-  color: var(--navy);
-  transition: color 0.3s ease;
 }
 
-h1 {
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
-  margin-bottom: var(--spacing-sm);
-}
-
-h2 {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  margin-bottom: var(--spacing-md);
-  position: relative;
-  display: inline-block;
-}
-
-h2::after {
-  content: '';
-  position: absolute;
-  bottom: -0.5rem;
-  left: 0;
-  width: 60px;
-  height: 4px;
-  background-color: var(--rust);
-  border-radius: 2px;
-}
-
-p {
-  margin-bottom: var(--spacing-sm);
+p + p {
+  margin-top: 1em;
 }
 
 a {
-  color: var(--rust);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-  position: relative;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--sky);
+  color: var(--accent-ink);
+  text-decoration-thickness: 3px;
 }
 
-a:focus-visible {
-  outline: 2px solid var(--rust);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* ==========================================================================
-   Layout
-   ========================================================================== */
-
-main {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: var(--spacing-md);
-  padding-left: calc(var(--sidebar-width) + var(--spacing-md));
-}
-
-@media (max-width: 768px) {
-  main {
-    padding-left: var(--spacing-md);
-  }
-}
-
-.section {
-  margin-bottom: var(--spacing-xl);
-  scroll-margin-top: var(--spacing-md);
-}
-
-/* ==========================================================================
-   Hero Section
-   ========================================================================== */
-
-.hero {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin-bottom: var(--spacing-xl);
-}
-
-.name {
-  color: var(--navy);
-  margin-bottom: var(--spacing-xs);
-}
-
-.tagline {
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  color: var(--rust);
-  font-weight: 500;
-  margin-bottom: var(--spacing-md);
-}
-
-.intro {
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
-  max-width: 650px;
-  line-height: 1.7;
-}
-
-.intro p {
-  margin-bottom: var(--spacing-md);
-}
-
-/* AI Notice - Simple and Subtle */
-.ai-notice {
-  margin-top: var(--spacing-md);
-  font-size: 0.9rem;
-  font-style: italic;
-  color: var(--text);
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-/* Time Tracker (Railway Departure Board Sign) */
-.time-tracker {
-  margin-top: var(--spacing-lg);
-  margin-bottom: var(--spacing-xl);
-  max-width: 580px;
-  position: relative;
-}
-
-/* Station post/pole coming from top */
-.station-post {
-  position: absolute;
-  top: -40px;
-  left: 20px;
-  width: 6px;
-  height: 40px;
-  background: var(--navy);
-  border-radius: 3px 3px 0 0;
-}
-
-[data-theme="dark"] .station-post {
-  background: var(--rust);
-}
-
-/* The actual departure board */
-.tracker-board {
-  background: #1a1a1a;
-  border: 3px solid var(--navy);
-  border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-}
-
-[data-theme="dark"] .tracker-board {
-  background: rgba(10, 10, 10, 0.95);
-  border-color: var(--rust);
-}
-
-.tracker-header {
-  background: var(--rust);
-  color: var(--cream);
-  padding: var(--spacing-sm) var(--spacing-md);
-  text-align: center;
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 2px;
-  font-family: monospace;
-  border-bottom: 2px solid var(--navy);
-}
-
-.departure-board {
-  padding: var(--spacing-md);
-  background: #000;
-  font-family: 'Courier New', monospace;
-}
-
-[data-theme="dark"] .departure-board {
-  background: rgba(5, 5, 5, 0.95);
-}
-
-.departure-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--spacing-md);
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-xs);
-  background: linear-gradient(90deg, rgba(255, 204, 0, 0.05) 0%, rgba(255, 204, 0, 0.02) 100%);
-  border-left: 2px solid #FFD700;
-  transition: background-color 0.2s ease;
-}
-
-.departure-row:last-child {
-  margin-bottom: 0;
-}
-
-.departure-row:hover {
-  background: linear-gradient(90deg, rgba(255, 204, 0, 0.1) 0%, rgba(255, 204, 0, 0.05) 100%);
-}
-
-.departure-destination {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #FFD700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.departure-time {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #FFD700;
-  text-align: right;
-  letter-spacing: 2px;
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-}
-
-/* ==========================================================================
-   Lists
-   ========================================================================== */
-
-ul {
-  list-style: none;
-}
-
-.highlights-list li,
-.org-list li,
-.writing-list li,
-.currently-list li,
-.experiments-list li {
-  margin-bottom: var(--spacing-md);
-  padding-left: var(--spacing-md);
-  position: relative;
-}
-
-.highlights-list li::before,
-.org-list li::before,
-.writing-list li::before,
-.currently-list li::before,
-.experiments-list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.6em;
-  width: 8px;
-  height: 8px;
-  background-color: var(--rust);
-  border-radius: 50%;
-}
-
-.year {
-  color: var(--sky);
-  font-size: 0.9em;
-  font-weight: 500;
-}
-
-.currently-intro,
-.experiments-note {
-  font-style: italic;
-  margin-bottom: var(--spacing-sm);
-  color: var(--text);
-}
-
-/* ==========================================================================
-   Contact Section
-   ========================================================================== */
-
-.contact-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: 1.1rem;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--navy);
-  color: var(--cream) !important;
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
   border-radius: 4px;
-  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.contact-link:hover {
-  background-color: var(--rust);
-  transform: translateY(-2px);
+abbr[title] {
+  text-decoration: none;
 }
 
-.contact-link:focus-visible {
-  outline: 2px solid var(--rust);
-  outline-offset: 4px;
-}
-
-/* ==========================================================================
-   Footer
-   ========================================================================== */
-
-.footer {
-  text-align: center;
-  padding: var(--spacing-lg) var(--spacing-md);
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-.last-signal {
+cite {
   font-style: italic;
 }
 
-/* ==========================================================================
-   Theme Toggle (Railway Signal)
-   ========================================================================== */
-
-.theme-toggle {
-  position: fixed;
-  top: var(--spacing-md);
-  right: var(--spacing-md);
-  background: var(--cream);
-  border: 2px solid var(--navy);
-  border-radius: 8px;
-  cursor: pointer;
-  z-index: 1000;
-  padding: var(--spacing-sm);
-  transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+[hidden] {
+  display: none !important;
 }
 
-.theme-toggle:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.theme-toggle:focus-visible {
-  outline: 3px solid var(--rust);
-  outline-offset: 4px;
-}
-
-.toggle-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.signal {
-  width: 40px;
-  height: 70px;
-  color: var(--navy);
-}
-
-.toggle-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--navy);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  transition: color 0.3s ease;
-}
-
-.signal-post {
-  transition: fill 0.3s ease;
-}
-
-.signal-light {
-  transition: fill 0.3s ease, opacity 0.3s ease;
-  stroke: var(--navy);
-  stroke-width: 2;
-}
-
-.signal-light-top {
-  fill: var(--cream);
-  opacity: 0.3;
-}
-
-.signal-light-bottom {
-  fill: var(--rust);
-  opacity: 1;
-}
-
-[data-theme="dark"] .signal-light-top {
-  fill: var(--sky);
-  opacity: 1;
-}
-
-[data-theme="dark"] .signal-light-bottom {
-  fill: var(--cream);
-  opacity: 0.3;
-}
-
-/* ==========================================================================
-   Train Track Animation
-   ========================================================================== */
-
-.train-track {
-  position: fixed;
-  left: var(--spacing-md);
-  top: 0;
-  width: var(--sidebar-width);
-  height: 100vh;
-  pointer-events: none;
-  z-index: 100;
-}
-
-@media (max-width: 768px) {
-  .train-track {
-    left: 0;
-    top: auto;
-    bottom: 0;
-    width: 100vw;
-    height: 60px;
-    background: linear-gradient(to bottom, transparent 0%, var(--cream) 10%);
-    border-top: 2px solid var(--navy);
-    opacity: 0.95;
-  }
-
-  [data-theme="dark"] .train-track {
-    background: linear-gradient(to bottom, transparent 0%, var(--cream) 10%);
-    border-top-color: var(--rust);
-  }
-
-  .track-line {
-    left: 5%;
-    top: 50%;
-    width: 90%;
-    height: 2px;
-    background: repeating-linear-gradient(
-      to right,
-      var(--navy) 0px,
-      var(--navy) 10px,
-      transparent 10px,
-      transparent 20px
-    );
-    transform: translateY(-50%);
-    opacity: 0.3;
-  }
-
-  .train-container {
-    left: 5%;
-    top: 50%;
-    width: 70px;
-    height: 50px;
-    transform: translate(0, -50%);
-  }
-
-  .stations {
-    display: none;
-  }
-}
-
-.track-line {
-  position: absolute;
-  left: 50%;
-  top: 10%;
-  width: 3px;
-  height: 80%;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--navy) 0px,
-    var(--navy) 10px,
-    transparent 10px,
-    transparent 20px
-  );
-  transform: translateX(-50%);
-  opacity: 0.3;
-}
-
-.train-container {
-  position: absolute;
-  left: 50%;
-  width: 80px;
-  height: 80px;
-  transform: translateX(-50%);
-  pointer-events: all;
-  cursor: pointer;
-  transition: transform 0.1s ease-out;
-}
-
-.train {
-  transform-origin: center;
-}
-
-.train:hover {
-  animation: trainBounce 0.5s ease-in-out;
-}
-
-@keyframes trainBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-.stations {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.station {
-  position: absolute;
-  right: 0;
-  font-size: 0.75rem;
-  color: var(--navy);
-  font-weight: 500;
-  padding: var(--spacing-xs);
-  background-color: var(--cream);
-  border-left: 3px solid var(--rust);
-  white-space: nowrap;
-  transform: translateY(-50%);
-  opacity: 0.7;
-  transition: opacity 0.3s ease, color 0.3s ease, background-color 0.3s ease;
-}
-
-.station::before {
-  content: attr(data-year);
-  display: block;
-  font-size: 0.65rem;
-  color: var(--rust);
-  margin-bottom: 2px;
-}
-
-.station.active {
-  opacity: 1;
-  background-color: var(--rust);
-  color: var(--cream);
-  border-left-color: var(--navy);
-}
-
-.station.active::before {
-  color: var(--cream);
-}
-
-/* ==========================================================================
-   Geometric Decorative Elements
-   ========================================================================== */
-
-.hero::before {
-  content: '';
-  position: absolute;
-  left: -100px;
-  top: 20%;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background-color: var(--sky);
-  opacity: 0.1;
-  z-index: -1;
-}
-
-.section:nth-child(even) {
-  position: relative;
-}
-
-.section:nth-child(even)::after {
-  content: '';
-  position: absolute;
-  right: -50px;
-  top: 50%;
-  width: 100px;
-  height: 100px;
-  background-color: var(--rust);
-  opacity: 0.05;
-  transform: translateY(-50%) rotate(45deg);
-  z-index: -1;
-}
-
-@media (max-width: 768px) {
-  .hero::before,
-  .section:nth-child(even)::after {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Responsive Design
-   ========================================================================== */
-
-@media (max-width: 768px) {
-  :root {
-    --spacing-lg: 3rem;
-    --spacing-xl: 4rem;
-  }
-
-  main {
-    padding-bottom: 120px; /* Space for bottom train track and toggle */
-  }
-
-  /* Move day/night toggle to bottom right above train */
-  .theme-toggle {
-    top: auto;
-    bottom: 80px; /* Above the train track */
-    right: var(--spacing-sm);
-    padding: 6px;
-    transform: scale(0.8);
-  }
-
-  .theme-toggle:hover {
-    transform: scale(0.85);
-  }
-
-  .signal {
-    width: 24px;
-    height: 48px;
-  }
-
-  .toggle-label {
-    font-size: 0.65rem;
-  }
-
-  /* Time tracker adjustments for mobile */
-  .time-tracker {
-    max-width: 100%;
-  }
-
-  .station-post {
-    top: -30px;
-    height: 30px;
-    width: 5px;
-    left: 16px;
-  }
-
-  .tracker-header {
-    font-size: 0.7rem;
-    padding: 6px var(--spacing-sm);
-    letter-spacing: 1px;
-  }
-
-  .departure-board {
-    padding: var(--spacing-sm);
-  }
-
-  .departure-row {
-    padding: 6px var(--spacing-sm);
-    gap: var(--spacing-sm);
-  }
-
-  .departure-destination {
-    font-size: 0.85rem;
-  }
-
-  .departure-time {
-    font-size: 1.1rem;
-    letter-spacing: 1px;
-  }
-
-  /* AI notice on mobile */
-  .ai-notice {
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 480px) {
-  :root {
-    --spacing-md: 1.5rem;
-  }
-
-  h2::after {
-    width: 40px;
-    height: 3px;
-  }
-}
-
-/* ==========================================================================
-   Print Styles
-   ========================================================================== */
-
-@media print {
-  .theme-toggle,
-  .train-track {
-    display: none;
-  }
-
-  body {
-    background-color: white;
-    color: black;
-  }
-
-  a {
-    color: black;
-    text-decoration: underline;
-  }
-
-  .section {
-    page-break-inside: avoid;
-  }
-}
-
-/* ==========================================================================
-   Accessibility
-   ========================================================================== */
-
-.sr-only {
-  position: absolute;
+.visually-hidden {
+  position: absolute !important;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-  border-width: 0;
+  border: 0;
 }
 
-/* Focus styles for keyboard navigation */
-*:focus-visible {
-  outline: 2px solid var(--rust);
-  outline-offset: 2px;
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-weight: 700;
+  border-radius: 10px;
 }
 
-/* High contrast mode support */
-@media (prefers-contrast: high) {
+.skip-link:focus {
+  top: var(--gutter);
+}
+
+main:focus {
+  outline: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.measure {
+  max-width: 44rem;
+}
+
+@media (min-width: 40rem) {
   :root {
-    --navy: #000000;
-    --rust: #cc4400;
-    --text: #000000;
+    --gutter: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Site header: wordmark and day/night signal
+   -------------------------------------------------------------------------- */
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.wordmark {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border-radius: 10px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.wordmark:hover {
+  color: var(--button-ink);
+  background: var(--button-hover);
+}
+
+/* The signal: a housing with two lamps. Day lights orange, night lights pale. */
+.signal-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.signal-switch:hover {
+  border-color: var(--structure);
+}
+
+.signal-head {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--structure);
+}
+
+.lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--unlit);
+  transition: background-color 0.2s ease;
+}
+
+.signal-switch[aria-pressed="false"] .lamp--day {
+  background: var(--orange);
+}
+
+.signal-switch[aria-pressed="true"] .lamp--night {
+  background: var(--paper);
+}
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+.hero {
+  padding-block: 2.5rem 1.5rem;
+}
+
+.hero__name {
+  font-size: clamp(2.75rem, 9vw, 5.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Brand orange at 24px or larger meets the 3:1 large-text threshold */
+.hero__tagline {
+  margin-top: 0.75rem;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.hero__intro {
+  margin-top: 1.75rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.3rem);
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    padding-block: 4.5rem 2rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Section scaffolding
+   -------------------------------------------------------------------------- */
+.section {
+  padding-block: 2.75rem;
+}
+
+@media (min-width: 48rem) {
+  .section {
+    padding-block: 3.75rem;
+  }
+}
+
+/* Each heading starts with a station dot, echoing the route line */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  margin-bottom: 1.5rem;
+}
+
+.section-title::before {
+  content: "";
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+.lede {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+}
+
+/* Lists with orange dots */
+.list {
+  padding-left: 1.25em;
+}
+
+.list li + li {
+  margin-top: 0.85rem;
+}
+
+.list li::marker {
+  color: var(--accent);
+}
+
+/* Cards */
+.cards {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  .cards--2 { grid-template-columns: repeat(2, 1fr); }
+  .cards--3 { grid-template-columns: repeat(3, 1fr); }
+  .cards { gap: 1.25rem; }
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card__title {
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+}
+
+.card__url {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.card--wide .list {
+  margin-top: 0.75rem;
+}
+
+/* Organisations as wayfinding chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.chips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.chips a:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Route line
+   A horizontal line with station dots. Read by screen readers as an
+   ordered list. Scrolls sideways on small screens.
+   -------------------------------------------------------------------------- */
+.route-section {
+  padding-block: 1.5rem 1rem;
+}
+
+.route-section .section-title {
+  margin-bottom: 0.5rem;
+}
+
+.route-hint {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+@media (min-width: 52rem) {
+  .route-hint { display: none; }
+}
+
+.route-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+.route-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.route-track {
+  display: flex;
+  align-items: flex-start;
+  min-width: 54rem;
+  padding: 2rem var(--gutter) 1.75rem;
+}
+
+.route {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-inline: 0.25rem;
+}
+
+/* Track segment from this stop's centre to the next */
+.stop::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--structure);
+}
+
+/* After the current stop the line carries on, dashed: the route ahead */
+.stop:last-child::before {
+  width: 50%;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    to right,
+    var(--structure) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+.stop__dot {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  border: 4px solid var(--structure);
+  background: var(--bg);
+}
+
+.stop__name,
+.stop__years {
+  white-space: nowrap;
+}
+
+.stop__name {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.stop__years {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop--current .stop__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px var(--accent-tint);
+}
+
+.stop__now {
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* End-of-line marker, which hides the surprise */
+.surprise {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.surprise__buffer {
+  width: 6px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--structure);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.surprise:hover .surprise__buffer {
+  background: var(--accent);
+  transform: scaleY(1.15);
+}
+
+/* A service that runs the length of the route when the surprise fires */
+.service {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route.is-running .service {
+  animation: service-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+@keyframes service-run {
+  0%   { left: 50%;  opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { left: 650%; opacity: 1; }
+  100% { left: 650%; opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Departures board
+   -------------------------------------------------------------------------- */
+.clock {
+  flex: none;
+  padding: 0.3rem 0.7rem;
+  border-radius: 10px;
+  background: var(--board-bg);
+  color: var(--board-ink);
+  font-weight: 700;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.board {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.board__head,
+.departure {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 8.5rem;
+  gap: 1rem;
+  align-items: center;
+  padding-inline: 1.5rem;
+}
+
+.board__head {
+  padding-block: 0.8rem;
+  background: var(--board-bg);
+  color: var(--board-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.board__status-col,
+.departure__status {
+  justify-self: end;
+}
+
+.departures {
+  list-style: none;
+  padding: 0;
+}
+
+.departure {
+  padding-block: 1.15rem;
+}
+
+.departure + .departure {
+  border-top: 1px solid var(--line);
+}
+
+.departure__dest {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.departure__note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.departure__platform {
+  font-size: 0.95rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.departure__platform--none {
+  font-style: italic;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill--on-time {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.pill--in-progress {
+  background: var(--accent-tint);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.pill--in-progress::before {
+  background: var(--accent);
+}
+
+/* Small screens: stack each departure, no column headings */
+@media (max-width: 40rem) {
+  .board__head {
+    display: none;
+  }
+
+  .departure {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.4rem;
+    padding-inline: 1.25rem;
+  }
+
+  .departure__dest {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Contact
+   -------------------------------------------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--button-hover);
+  color: var(--button-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Footer and the hanging departures sign
+   -------------------------------------------------------------------------- */
+.site-footer {
+  margin-top: 2rem;
+  padding-block: 3rem 4rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.site-footer__made {
+  font-weight: 500;
+}
+
+.sign {
+  position: relative;
+  max-width: 30rem;
+  margin-block: 3rem 1.5rem;
+}
+
+/* Two hangers, like a platform sign hung from the canopy */
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  top: -28px;
+  width: 6px;
+  height: 28px;
+  border-radius: 3px 3px 0 0;
+  background: var(--structure);
+}
+
+.sign::before { left: 2rem; }
+.sign::after  { right: 2rem; }
+
+.sign__board {
+  padding: 1rem 1.25rem 0.75rem;
+  border-radius: 14px;
+  background: var(--board-bg);
+  color: var(--board-ink);
+  border: 1px solid var(--line);
+}
+
+.sign__title {
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 3px solid var(--orange);
+  color: var(--board-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sign__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.sign__row + .sign__row {
+  border-top: 1px solid rgba(247, 244, 239, 0.14);
+}
+
+.sign__row dt {
+  font-weight: 500;
+}
+
+.sign__row dd {
+  color: var(--board-figure);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.site-footer__signal {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+   Toast for the surprise
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 50;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 0.8rem 1.25rem;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast:empty {
+  padding: 0;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Preferences and special modes
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .stop::before,
+  .surprise__buffer,
+  .section-title::before {
+    background: CanvasText;
+  }
+
+  .stop__dot {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .stop--current .stop__dot {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .lamp {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media print {
+  .signal-switch,
+  .surprise,
+  .toast,
+  .skip-link,
+  .route-hint {
+    display: none !important;
+  }
+
+  .route-scroll {
+    overflow: visible;
   }
 
   a {
