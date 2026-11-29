@@ -418,94 +418,179 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   Leadership in the age of AI: tickets with a perforated stub
+   Leadership in the age of AI: two printed card tickets, as if tossed on
+   a table. vibe2lead runs from Vibe to Lead; lead2vibe is the return.
+   They stay paper-coloured by night, because a ticket is a ticket.
    -------------------------------------------------------------------------- */
 .tickets {
   display: grid;
-  gap: 1rem;
+  gap: 2rem 3rem;
   list-style: none;
-  padding: 0;
+  padding: 0.75rem 0.25rem 0.5rem;
 }
 
-@media (min-width: 56rem) {
+@media (min-width: 52rem) {
   .tickets {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 8px solid var(--orange);
+  --ticket-paper: #FFF8EC;
+  --ticket-ink: #0F2A52;
+  --ticket-muted: #4A5A72;
+  --ticket-red: #B4461B;
+  --ticket-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  position: relative;
+  max-width: 32rem;
+  padding: 0 1.5rem 1.4rem;
+  border-radius: 10px;
+  background: var(--ticket-paper);
+  color: var(--ticket-ink);
+  box-shadow: 0 1px 0 rgba(15, 42, 82, 0.08), 0 20px 30px -22px rgba(6, 21, 40, 0.55);
+  transform: rotate(-1.6deg);
+  transition: transform 0.25s ease;
 }
 
-.ticket__main {
-  padding: 1.25rem 1.5rem;
+.ticket:nth-child(2) {
+  transform: rotate(1.3deg);
+}
+
+@media (min-width: 52rem) {
+  .ticket:nth-child(2) {
+    margin-top: 1.5rem;
+  }
+}
+
+.ticket:hover,
+.ticket:focus-within {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+/* Security-print band along the top edge */
+.ticket::before {
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 0 -1.5rem 1.1rem;
+  border-radius: 10px 10px 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #E2622A 0 6px,
+    #F2A47F 6px 12px
+  );
+}
+
+.ticket__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .ticket__title {
-  font-size: 1.35rem;
-  margin-bottom: 0.4rem;
+  font-size: 1.5rem;
 }
 
-.ticket__stub {
-  position: relative;
+.ticket__title a {
+  color: var(--ticket-ink);
+}
+
+.ticket__title a:hover {
+  color: var(--ticket-red);
+}
+
+/* Rubber stamp: Single (you) or Group (your team) */
+.ticket__stamp {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.55rem;
+  border: 2px solid var(--ticket-red);
+  border-radius: 4px;
+  color: var(--ticket-red);
+  font-family: var(--ticket-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transform: rotate(-7deg);
+}
+
+.ticket__journey {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  align-items: end;
+  column-gap: 1.25rem;
+  margin: 0.9rem 0 1rem;
+  padding-block: 0.75rem;
+  border-block: 2px dashed rgba(15, 42, 82, 0.3);
+}
+
+.ticket__stn {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.15rem;
-  min-width: 11rem;
-  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
-  border-left: 2px dashed var(--line-strong);
+  font-family: var(--ticket-mono);
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.05;
 }
 
-/* The notches either end of the perforation */
-.ticket__stub::before,
-.ticket__stub::after {
-  content: "";
+.ticket__label,
+.ticket__fields dt {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ticket-muted);
+}
+
+.ticket__arrow {
+  color: #E2622A;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.ticket__fields {
+  display: grid;
+  gap: 0.4rem;
+  padding-right: 2.25rem; /* room for the punch hole */
+}
+
+.ticket__fields div {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.ticket__fields dd {
+  font-family: var(--ticket-mono);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* The inspector's punch: a hole showing the page behind */
+.ticket__punch {
   position: absolute;
-  left: -11px;
+  right: 1.25rem;
+  bottom: 1.3rem;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: var(--bg);
-  border: 1px solid var(--line);
-}
-
-.ticket__stub::before { top: -11px; }
-.ticket__stub::after  { bottom: -11px; }
-
-.ticket__label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.ticket__value {
-  font-size: 0.95rem;
-  font-weight: 500;
-  overflow-wrap: anywhere;
+  box-shadow: inset 1px 2px 3px rgba(6, 21, 40, 0.35);
 }
 
 @media (max-width: 34rem) {
-  .ticket {
+  .ticket { transform: rotate(-1deg); }
+  .ticket:nth-child(2) { transform: rotate(0.8deg); }
+
+  .ticket__fields div {
     grid-template-columns: 1fr;
+    gap: 0;
   }
-
-  .ticket__stub {
-    min-width: 0;
-    padding: 1rem 1.5rem;
-    border-left: 0;
-    border-top: 2px dashed var(--line-strong);
-  }
-
-  .ticket__stub::before { top: -11px; left: -11px; }
-  .ticket__stub::after  { top: -11px; bottom: auto; left: auto; right: -11px; }
 }
 
 /* --------------------------------------------------------------------------
