@@ -1,7 +1,9 @@
 /* ==========================================================================
    vchari.uk — modern Scandinavian rail style, option C (deep blue and orange)
-   Think Vy, SJ, DSB: white space, big friendly type, rounded cards,
-   clear wayfinding. Flat colour, no gradients or shadows.
+   Built from railway wayfinding parts rather than web cards: an operator
+   top bar, platform-numbered headings, information panels, tickets, a
+   station board, a stopping pattern, a timetable and interchange signs.
+   Flat colour, square-ish enamel-sign corners.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -24,12 +26,15 @@
   --accent-ink: #B4461B;  /* orange text at body size: 4.8:1 on paper */
   --accent-tint: #FBE4D9;
   --line: rgba(15, 42, 82, 0.14);
-  --unlit: rgba(247, 244, 239, 0.22);
+  --line-strong: rgba(15, 42, 82, 0.4);
 
+  /* Dark railway furniture: top bar, panels, board, sign */
+  --bar-bg: var(--blue);
   --board-bg: var(--blue);
   --board-ink: var(--paper);
   --board-muted: #B7C2D4;
   --board-figure: #F2926A;
+  --board-line: rgba(247, 244, 239, 0.16);
 
   --button-bg: var(--blue);
   --button-ink: var(--paper);
@@ -37,11 +42,10 @@
 
   color-scheme: light;
 
-  /* Type and layout */
   /* Schibsted Grotesk: an open-licence Norwegian grotesque, chosen to echo
      the commissioned rail faces (Vy Sans, DSB Via, Rail Alphabet 2) */
   --font: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --radius: 20px;
+  --radius: 6px;          /* enamel sign, not app card */
   --gutter: 16px;
   --max: 68rem;
 }
@@ -58,6 +62,8 @@
     --accent-ink: #F2926A;
     --accent-tint: rgba(226, 98, 42, 0.2);
     --line: rgba(247, 244, 239, 0.16);
+    --line-strong: rgba(247, 244, 239, 0.4);
+    --bar-bg: #0A1D3A;
     --board-bg: #0A1D3A;
     --button-bg: var(--paper);
     --button-ink: var(--blue);
@@ -75,6 +81,8 @@
   --accent-ink: #F2926A;
   --accent-tint: rgba(226, 98, 42, 0.2);
   --line: rgba(247, 244, 239, 0.16);
+  --line-strong: rgba(247, 244, 239, 0.4);
+  --bar-bg: #0A1D3A;
   --board-bg: #0A1D3A;
   --button-bg: var(--paper);
   --button-ink: var(--blue);
@@ -136,7 +144,7 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 abbr[title] {
@@ -169,10 +177,10 @@ cite {
   top: -100px;
   z-index: 100;
   padding: 0.75rem 1rem;
-  background: var(--button-bg);
-  color: var(--button-ink);
+  background: var(--orange);
+  color: var(--blue);
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .skip-link:focus {
@@ -191,7 +199,7 @@ main:focus {
 }
 
 .measure {
-  max-width: 44rem;
+  max-width: 46rem;
 }
 
 @media (min-width: 40rem) {
@@ -201,31 +209,42 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   Site header: wordmark and day/night signal
+   Operator top bar: wordmark and day/night signal
    -------------------------------------------------------------------------- */
+.site-header {
+  background: var(--bar-bg);
+  color: var(--paper);
+  border-bottom: 4px solid var(--orange);
+}
+
 .site-header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1rem;
+  min-height: 4.25rem;
 }
 
 .wordmark {
-  display: inline-block;
-  padding: 0.35rem 0.8rem;
-  border-radius: 10px;
-  background: var(--button-bg);
-  color: var(--button-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--paper);
   font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.01em;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
 .wordmark:hover {
-  color: var(--button-ink);
-  background: var(--button-hover);
+  color: var(--paper);
+}
+
+.wordmark__dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--orange);
 }
 
 /* The signal: a housing with two lamps. Day lights orange, night lights pale. */
@@ -234,11 +253,11 @@ main:focus {
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
+  padding: 0.3rem 0.9rem 0.3rem 0.45rem;
+  border: 2px solid rgba(247, 244, 239, 0.35);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--paper);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -246,7 +265,7 @@ main:focus {
 }
 
 .signal-switch:hover {
-  border-color: var(--structure);
+  border-color: var(--paper);
 }
 
 .signal-head {
@@ -255,15 +274,15 @@ main:focus {
   gap: 3px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--blue);
-  box-shadow: 0 0 0 2px var(--structure);
+  background: #061528;
+  box-shadow: 0 0 0 2px rgba(247, 244, 239, 0.55);
 }
 
 .lamp {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--unlit);
+  background: rgba(247, 244, 239, 0.2);
   transition: background-color 0.2s ease;
 }
 
@@ -304,12 +323,12 @@ main:focus {
 
 @media (min-width: 48rem) {
   .hero {
-    padding-block: 4.5rem 2rem;
+    padding-block: 4rem 2rem;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Section scaffolding
+   Sections and platform-numbered headings
    -------------------------------------------------------------------------- */
 .section {
   padding-block: 2.75rem;
@@ -317,38 +336,35 @@ main:focus {
 
 @media (min-width: 48rem) {
   .section {
-    padding-block: 3.75rem;
+    padding-block: 3.5rem;
   }
 }
 
-/* Each heading starts with a station dot, echoing the route line */
+/* Like a station sign: platform number, name, and a heavy rule beneath */
 .section-title {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: clamp(1.6rem, 4vw, 2.25rem);
-  margin-bottom: 1.5rem;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 3px solid var(--structure);
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
 }
 
-.section-title::before {
-  content: "";
+.platform {
   flex: none;
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.section-head .section-title {
-  margin-bottom: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 4px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
 .lede {
@@ -356,21 +372,24 @@ main:focus {
   color: var(--muted);
 }
 
-/* Lists with orange dots */
+/* Plain lists use square markers, like signage bullets */
 .list {
   padding-left: 1.25em;
+  list-style-type: square;
 }
 
 .list li + li {
-  margin-top: 0.85rem;
+  margin-top: 0.6rem;
 }
 
 .list li::marker {
   color: var(--accent);
 }
 
-/* Cards */
-.cards {
+/* --------------------------------------------------------------------------
+   What I believe: information panels
+   -------------------------------------------------------------------------- */
+.panels {
   display: grid;
   gap: 1rem;
   list-style: none;
@@ -378,57 +397,115 @@ main:focus {
 }
 
 @media (min-width: 48rem) {
-  .cards--2 { grid-template-columns: repeat(2, 1fr); }
-  .cards--3 { grid-template-columns: repeat(3, 1fr); }
-  .cards { gap: 1.25rem; }
+  .panels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
 }
 
-.card {
+.panel {
   padding: 1.5rem;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--board-bg);
+  color: var(--board-ink);
   border: 1px solid var(--line);
+  border-top: 6px solid var(--orange);
 }
 
-.card__title {
+.panel__title {
   font-size: 1.3rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
 }
 
-.card__url {
-  margin-top: 0.75rem;
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-.card--wide .list {
-  margin-top: 0.75rem;
-}
-
-/* Organisations as wayfinding chips */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+/* --------------------------------------------------------------------------
+   Leadership in the age of AI: tickets with a perforated stub
+   -------------------------------------------------------------------------- */
+.tickets {
+  display: grid;
+  gap: 1rem;
   list-style: none;
   padding: 0;
 }
 
-.chips a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-weight: 500;
-  text-decoration: none;
+@media (min-width: 56rem) {
+  .tickets {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
 }
 
-.chips a:hover {
-  border-color: var(--accent);
-  color: var(--ink);
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--orange);
+}
+
+.ticket__main {
+  padding: 1.25rem 1.5rem;
+}
+
+.ticket__title {
+  font-size: 1.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.ticket__stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 11rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  border-left: 2px dashed var(--line-strong);
+}
+
+/* The notches either end of the perforation */
+.ticket__stub::before,
+.ticket__stub::after {
+  content: "";
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.ticket__stub::before { top: -11px; }
+.ticket__stub::after  { bottom: -11px; }
+
+.ticket__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ticket__value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 34rem) {
+  .ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket__stub {
+    min-width: 0;
+    padding: 1rem 1.5rem;
+    border-left: 0;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  .ticket__stub::before { top: -11px; left: -11px; }
+  .ticket__stub::after  { top: -11px; bottom: auto; left: auto; right: -11px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -499,14 +576,12 @@ main:focus {
   left: 50%;
   width: 100%;
   height: 4px;
-  border-radius: 2px;
   background: var(--structure);
 }
 
 /* After the current stop the line carries on, dashed: the route ahead */
 .stop:last-child::before {
   width: 50%;
-  border-radius: 0;
   background: repeating-linear-gradient(
     to right,
     var(--structure) 0 8px,
@@ -571,13 +646,13 @@ main:focus {
   border: 0;
   background: none;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .surprise__buffer {
   width: 6px;
   height: 26px;
-  border-radius: 3px;
+  border-radius: 1px;
   background: var(--structure);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
@@ -614,25 +689,36 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   Departures board
+   Departures: a station board
    -------------------------------------------------------------------------- */
-.clock {
-  flex: none;
-  padding: 0.3rem 0.7rem;
-  border-radius: 10px;
-  background: var(--board-bg);
-  color: var(--board-ink);
-  font-weight: 700;
-  font-size: 1.1rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-
 .board {
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--board-bg);
+  color: var(--board-ink);
   border: 1px solid var(--line);
+}
+
+.board__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 4px solid var(--orange);
+}
+
+.board__from {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.board__clock {
+  color: var(--board-figure);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
 }
 
 .board__head,
@@ -645,12 +731,11 @@ main:focus {
 }
 
 .board__head {
-  padding-block: 0.8rem;
-  background: var(--board-bg);
-  color: var(--board-ink);
-  font-size: 0.875rem;
+  padding-block: 0.65rem;
+  color: var(--board-muted);
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--board-line);
 }
 
 .board__status-col,
@@ -664,11 +749,11 @@ main:focus {
 }
 
 .departure {
-  padding-block: 1.15rem;
+  padding-block: 1.1rem;
 }
 
 .departure + .departure {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--board-line);
 }
 
 .departure__dest {
@@ -677,14 +762,22 @@ main:focus {
   line-height: 1.3;
 }
 
+.departure__dest a {
+  color: var(--board-ink);
+}
+
+.departure__dest a:hover {
+  color: var(--board-figure);
+}
+
 .departure__note {
   font-weight: 400;
-  color: var(--muted);
+  color: var(--board-muted);
 }
 
 .departure__platform {
   font-size: 0.95rem;
-  color: var(--muted);
+  color: var(--board-muted);
   overflow-wrap: anywhere;
 }
 
@@ -712,18 +805,17 @@ main:focus {
 }
 
 .pill--on-time {
-  background: var(--button-bg);
-  color: var(--button-ink);
+  background: var(--paper);
+  color: var(--blue);
 }
 
 .pill--in-progress {
-  background: var(--accent-tint);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--board-figure);
+  box-shadow: inset 0 0 0 2px var(--orange);
 }
 
 .pill--in-progress::before {
-  background: var(--accent);
+  background: var(--orange);
 }
 
 /* Small screens: stack each departure, no column headings */
@@ -732,14 +824,218 @@ main:focus {
     display: none;
   }
 
+  .board__bar,
+  .departure {
+    padding-inline: 1.25rem;
+  }
+
   .departure {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 0.4rem;
-    padding-inline: 1.25rem;
   }
 
   .departure__dest {
     grid-column: 1 / -1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Career highlights: a stopping pattern ("calling at")
+   -------------------------------------------------------------------------- */
+.calling {
+  list-style: none;
+  padding: 0;
+}
+
+.calling li {
+  position: relative;
+  padding: 0 0 1.4rem 2.25rem;
+}
+
+.calling li:last-child {
+  padding-bottom: 0;
+}
+
+/* The stop */
+.calling li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 2px;
+  top: 0.4em;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 4px solid var(--structure);
+  background: var(--bg);
+}
+
+/* The line on to the next stop */
+.calling li::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0.4em;
+  bottom: -0.4em;
+  width: 4px;
+  background: var(--structure);
+}
+
+.calling li:last-child::after {
+  display: none;
+}
+
+/* Newest first: the top stop is where I am now */
+.calling li:first-child::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Organisations: interchange signs
+   -------------------------------------------------------------------------- */
+.interchange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.interchange a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.55rem 1rem;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 2px solid var(--structure);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.interchange a::after {
+  content: "→";
+  content: "→" / "";
+  color: var(--accent-ink);
+}
+
+.interchange a:hover {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.interchange a:hover::after {
+  color: var(--button-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Writing: a timetable
+   -------------------------------------------------------------------------- */
+.timetable {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 3px solid var(--structure);
+  border-bottom: 3px solid var(--structure);
+}
+
+.timetable th {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.timetable td {
+  padding: 0.9rem 0.75rem 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+
+.timetable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.timetable__time {
+  width: 4.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Currently: passenger information notice
+   -------------------------------------------------------------------------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--structure);
+}
+
+.notice__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notice .list {
+  margin-top: 0.6rem;
+}
+
+/* --------------------------------------------------------------------------
+   Influences, boards and volunteering: rows with a service-type tag
+   -------------------------------------------------------------------------- */
+.rows {
+  list-style: none;
+  padding: 0;
+  border-top: 3px solid var(--structure);
+  border-bottom: 3px solid var(--structure);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.95rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.tag {
+  justify-self: start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 34rem) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
   }
 }
 
@@ -751,8 +1047,8 @@ main:focus {
   align-items: center;
   gap: 0.6rem;
   min-height: 48px;
-  padding: 0.75rem 1.4rem;
-  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
   background: var(--button-bg);
   color: var(--button-ink);
   font-weight: 700;
@@ -764,13 +1060,17 @@ main:focus {
   color: var(--button-ink);
 }
 
+.button__arrow {
+  margin-left: 0.25rem;
+}
+
 /* --------------------------------------------------------------------------
    Footer and the hanging departures sign
    -------------------------------------------------------------------------- */
 .site-footer {
   margin-top: 2rem;
   padding-block: 3rem 4rem;
-  border-top: 1px solid var(--line);
+  border-top: 4px solid var(--structure);
   font-size: 1rem;
 }
 
@@ -792,7 +1092,6 @@ main:focus {
   top: -28px;
   width: 6px;
   height: 28px;
-  border-radius: 3px 3px 0 0;
   background: var(--structure);
 }
 
@@ -801,7 +1100,7 @@ main:focus {
 
 .sign__board {
   padding: 1rem 1.25rem 0.75rem;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--board-bg);
   color: var(--board-ink);
   border: 1px solid var(--line);
@@ -825,7 +1124,7 @@ main:focus {
 }
 
 .sign__row + .sign__row {
-  border-top: 1px solid rgba(247, 244, 239, 0.14);
+  border-top: 1px solid var(--board-line);
 }
 
 .sign__row dt {
@@ -855,7 +1154,8 @@ main:focus {
   z-index: 50;
   max-width: calc(100% - 2 * var(--gutter));
   padding: 0.8rem 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
+  border-left: 6px solid var(--orange);
   background: var(--button-bg);
   color: var(--button-ink);
   font-size: 1rem;
@@ -869,6 +1169,7 @@ main:focus {
 
 .toast:empty {
   padding: 0;
+  border: 0;
 }
 
 .toast.is-visible {
@@ -890,17 +1191,20 @@ main:focus {
 
 @media (forced-colors: active) {
   .stop::before,
+  .calling li::after,
   .surprise__buffer,
-  .section-title::before {
+  .wordmark__dot {
     background: CanvasText;
   }
 
-  .stop__dot {
+  .stop__dot,
+  .calling li::before {
     border-color: CanvasText;
     background: Canvas;
   }
 
-  .stop--current .stop__dot {
+  .stop--current .stop__dot,
+  .calling li:first-child::before {
     background: Highlight;
     border-color: Highlight;
   }
