@@ -26,7 +26,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="styles/main.css">
 
   <!-- Apply a saved day/night choice before the page paints, so there is no flash -->
@@ -193,28 +193,42 @@
       <div class="container">
         <h2 class="section-title" id="leading-heading"><span class="platform" aria-hidden="true">3</span>Leadership in the age of AI</h2>
         <p class="lede measure">I'm working out, in public, what AI changes for leaders and what it doesn't.</p>
+        <!-- Two printed card tickets: vibe2lead goes from Vibe to Lead,
+             lead2vibe is the return journey. Single = you; Group = your team. -->
         <ul class="tickets">
           <li class="ticket">
-            <div class="ticket__main">
+            <div class="ticket__head">
               <h3 class="ticket__title"><a href="https://vibe2lead.diy/">vibe2lead</a></h3>
-              <p>Practical steps for leaders using AI themselves</p>
+              <span class="ticket__stamp"><span class="visually-hidden">Ticket type: </span>Single</span>
             </div>
-            <div class="ticket__stub">
-              <span class="ticket__label">Platform</span>
-              <span class="ticket__value">vibe2lead.diy</span>
-            </div>
+            <p class="ticket__journey">
+              <span class="ticket__stn"><span class="ticket__label">From</span> Vibe</span>
+              <span class="ticket__arrow" aria-hidden="true">→</span>
+              <span class="ticket__stn"><span class="ticket__label">To</span> Lead</span>
+            </p>
+            <dl class="ticket__fields">
+              <div><dt>Valid for</dt><dd>Practical steps for leaders using AI themselves</dd></div>
+              <div><dt>Route</dt><dd>vibe2lead.diy</dd></div>
+            </dl>
+            <span class="ticket__punch" aria-hidden="true"></span>
           </li>
           <li class="ticket">
-            <div class="ticket__main">
+            <div class="ticket__head">
               <!-- Open item: link this once the page is live:
                    <a href="https://vibe2lead.diy/leading-ai">lead2vibe</a> -->
               <h3 class="ticket__title">lead2vibe</h3>
-              <p>Leading teams that use AI</p>
+              <span class="ticket__stamp"><span class="visually-hidden">Ticket type: </span>Group</span>
             </div>
-            <div class="ticket__stub">
-              <span class="ticket__label">Platform</span>
-              <span class="ticket__value">vibe2lead.diy/leading-ai</span>
-            </div>
+            <p class="ticket__journey">
+              <span class="ticket__stn"><span class="ticket__label">From</span> Lead</span>
+              <span class="ticket__arrow" aria-hidden="true">→</span>
+              <span class="ticket__stn"><span class="ticket__label">To</span> Vibe</span>
+            </p>
+            <dl class="ticket__fields">
+              <div><dt>Valid for</dt><dd>Leading teams that use AI</dd></div>
+              <div><dt>Route</dt><dd>vibe2lead.diy/leading-ai</dd></div>
+            </dl>
+            <span class="ticket__punch" aria-hidden="true"></span>
           </li>
         </ul>
       </div>
