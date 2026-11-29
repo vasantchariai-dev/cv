@@ -1,0 +1,1233 @@
+/* ==========================================================================
+   vchari.uk — modern Scandinavian rail style, option C (deep blue and orange)
+   Built from railway wayfinding parts rather than web cards: an operator
+   top bar, platform-numbered headings, information panels, tickets, a
+   station board, a stopping pattern, a timetable and interchange signs.
+   Flat colour, square-ish enamel-sign corners.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Colour tokens
+   The four brand colours, plus accessible variants of orange for text
+   (brand orange is only used for text at large sizes, or as a fill).
+   -------------------------------------------------------------------------- */
+:root {
+  --blue: #0F2A52;        /* structure, headings, route line */
+  --orange: #E2622A;      /* accent, current stop, status pills */
+  --paper: #F7F4EF;       /* page background */
+  --slate: #4A5A72;       /* supporting text */
+
+  --bg: var(--paper);
+  --surface: #FFFFFF;
+  --ink: var(--blue);
+  --muted: var(--slate);
+  --structure: var(--blue);
+  --accent: var(--orange);
+  --accent-ink: #B4461B;  /* orange text at body size: 4.8:1 on paper */
+  --accent-tint: #FBE4D9;
+  --line: rgba(15, 42, 82, 0.14);
+  --line-strong: rgba(15, 42, 82, 0.4);
+
+  /* Dark railway furniture: top bar, panels, board, sign */
+  --bar-bg: var(--blue);
+  --board-bg: var(--blue);
+  --board-ink: var(--paper);
+  --board-muted: #B7C2D4;
+  --board-figure: #F2926A;
+  --board-line: rgba(247, 244, 239, 0.16);
+
+  --button-bg: var(--blue);
+  --button-ink: var(--paper);
+  --button-hover: #1D4078;
+
+  color-scheme: light;
+
+  /* Schibsted Grotesk: an open-licence Norwegian grotesque, chosen to echo
+     the commissioned rail faces (Vy Sans, DSB Via, Rail Alphabet 2) */
+  --font: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 6px;          /* enamel sign, not app card */
+  --gutter: 16px;
+  --max: 68rem;
+}
+
+/* Night: same palette, flipped. Applies when the system asks for dark
+   (unless the visitor chose day), or when the visitor chose night. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--blue);
+    --surface: #16365F;
+    --ink: var(--paper);
+    --muted: #B7C2D4;
+    --structure: var(--paper);
+    --accent-ink: #F2926A;
+    --accent-tint: rgba(226, 98, 42, 0.2);
+    --line: rgba(247, 244, 239, 0.16);
+    --line-strong: rgba(247, 244, 239, 0.4);
+    --bar-bg: #0A1D3A;
+    --board-bg: #0A1D3A;
+    --button-bg: var(--paper);
+    --button-ink: var(--blue);
+    --button-hover: #FFFFFF;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--blue);
+  --surface: #16365F;
+  --ink: var(--paper);
+  --muted: #B7C2D4;
+  --structure: var(--paper);
+  --accent-ink: #F2926A;
+  --accent-tint: rgba(226, 98, 42, 0.2);
+  --line: rgba(247, 244, 239, 0.16);
+  --line-strong: rgba(247, 244, 239, 0.4);
+  --bar-bg: #0A1D3A;
+  --board-bg: #0A1D3A;
+  --button-bg: var(--paper);
+  --button-ink: var(--blue);
+  --button-hover: #FFFFFF;
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+p + p {
+  margin-top: 1em;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent-ink);
+  text-decoration-thickness: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+abbr[title] {
+  text-decoration: none;
+}
+
+cite {
+  font-style: italic;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--orange);
+  color: var(--blue);
+  font-weight: 700;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--gutter);
+}
+
+main:focus {
+  outline: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.measure {
+  max-width: 46rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Operator top bar: wordmark and day/night signal
+   -------------------------------------------------------------------------- */
+.site-header {
+  background: var(--bar-bg);
+  color: var(--paper);
+  border-bottom: 4px solid var(--orange);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.25rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wordmark:hover {
+  color: var(--paper);
+}
+
+.wordmark__dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+/* The signal: a housing with two lamps. Day lights orange, night lights pale. */
+.signal-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem 0.3rem 0.45rem;
+  border: 2px solid rgba(247, 244, 239, 0.35);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.signal-switch:hover {
+  border-color: var(--paper);
+}
+
+.signal-head {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #061528;
+  box-shadow: 0 0 0 2px rgba(247, 244, 239, 0.55);
+}
+
+.lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(247, 244, 239, 0.2);
+  transition: background-color 0.2s ease;
+}
+
+.signal-switch[aria-pressed="false"] .lamp--day {
+  background: var(--orange);
+}
+
+.signal-switch[aria-pressed="true"] .lamp--night {
+  background: var(--paper);
+}
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+.hero {
+  padding-block: 2.5rem 1.5rem;
+}
+
+.hero__name {
+  font-size: clamp(2.75rem, 9vw, 5.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Brand orange at 24px or larger meets the 3:1 large-text threshold */
+.hero__tagline {
+  margin-top: 0.75rem;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.hero__intro {
+  margin-top: 1.75rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.3rem);
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    padding-block: 4rem 2rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Sections and platform-numbered headings
+   -------------------------------------------------------------------------- */
+.section {
+  padding-block: 2.75rem;
+}
+
+@media (min-width: 48rem) {
+  .section {
+    padding-block: 3.5rem;
+  }
+}
+
+/* Like a station sign: platform number, name, and a heavy rule beneath */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 3px solid var(--structure);
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
+}
+
+.platform {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 4px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.lede {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+}
+
+/* Plain lists use square markers, like signage bullets */
+.list {
+  padding-left: 1.25em;
+  list-style-type: square;
+}
+
+.list li + li {
+  margin-top: 0.6rem;
+}
+
+.list li::marker {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   What I believe: information panels
+   -------------------------------------------------------------------------- */
+.panels {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  .panels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.panel {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--board-bg);
+  color: var(--board-ink);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--orange);
+}
+
+.panel__title {
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Leadership in the age of AI: tickets with a perforated stub
+   -------------------------------------------------------------------------- */
+.tickets {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 56rem) {
+  .tickets {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--orange);
+}
+
+.ticket__main {
+  padding: 1.25rem 1.5rem;
+}
+
+.ticket__title {
+  font-size: 1.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.ticket__stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 11rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  border-left: 2px dashed var(--line-strong);
+}
+
+/* The notches either end of the perforation */
+.ticket__stub::before,
+.ticket__stub::after {
+  content: "";
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.ticket__stub::before { top: -11px; }
+.ticket__stub::after  { bottom: -11px; }
+
+.ticket__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ticket__value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 34rem) {
+  .ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket__stub {
+    min-width: 0;
+    padding: 1rem 1.5rem;
+    border-left: 0;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  .ticket__stub::before { top: -11px; left: -11px; }
+  .ticket__stub::after  { top: -11px; bottom: auto; left: auto; right: -11px; }
+}
+
+/* --------------------------------------------------------------------------
+   Route line
+   A horizontal line with station dots. Read by screen readers as an
+   ordered list. Scrolls sideways on small screens.
+   -------------------------------------------------------------------------- */
+.route-section {
+  padding-block: 1.5rem 1rem;
+}
+
+.route-section .section-title {
+  margin-bottom: 0.5rem;
+}
+
+.route-hint {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+@media (min-width: 52rem) {
+  .route-hint { display: none; }
+}
+
+.route-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+.route-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.route-track {
+  display: flex;
+  align-items: flex-start;
+  min-width: 54rem;
+  padding: 2rem var(--gutter) 1.75rem;
+}
+
+.route {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-inline: 0.25rem;
+}
+
+/* Track segment from this stop's centre to the next */
+.stop::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--structure);
+}
+
+/* After the current stop the line carries on, dashed: the route ahead */
+.stop:last-child::before {
+  width: 50%;
+  background: repeating-linear-gradient(
+    to right,
+    var(--structure) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+.stop__dot {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  border: 4px solid var(--structure);
+  background: var(--bg);
+}
+
+.stop__name,
+.stop__years {
+  white-space: nowrap;
+}
+
+.stop__name {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.stop__years {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop--current .stop__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px var(--accent-tint);
+}
+
+.stop__now {
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* End-of-line marker, which hides the surprise */
+.surprise {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.surprise__buffer {
+  width: 6px;
+  height: 26px;
+  border-radius: 1px;
+  background: var(--structure);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.surprise:hover .surprise__buffer {
+  background: var(--accent);
+  transform: scaleY(1.15);
+}
+
+/* A service that runs the length of the route when the surprise fires */
+.service {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route.is-running .service {
+  animation: service-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+@keyframes service-run {
+  0%   { left: 50%;  opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { left: 650%; opacity: 1; }
+  100% { left: 650%; opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Departures: a station board
+   -------------------------------------------------------------------------- */
+.board {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--board-bg);
+  color: var(--board-ink);
+  border: 1px solid var(--line);
+}
+
+.board__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 4px solid var(--orange);
+}
+
+.board__from {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.board__clock {
+  color: var(--board-figure);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.board__head,
+.departure {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 8.5rem;
+  gap: 1rem;
+  align-items: center;
+  padding-inline: 1.5rem;
+}
+
+.board__head {
+  padding-block: 0.65rem;
+  color: var(--board-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--board-line);
+}
+
+.board__status-col,
+.departure__status {
+  justify-self: end;
+}
+
+.departures {
+  list-style: none;
+  padding: 0;
+}
+
+.departure {
+  padding-block: 1.1rem;
+}
+
+.departure + .departure {
+  border-top: 1px solid var(--board-line);
+}
+
+.departure__dest {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.departure__dest a {
+  color: var(--board-ink);
+}
+
+.departure__dest a:hover {
+  color: var(--board-figure);
+}
+
+.departure__note {
+  font-weight: 400;
+  color: var(--board-muted);
+}
+
+.departure__platform {
+  font-size: 0.95rem;
+  color: var(--board-muted);
+  overflow-wrap: anywhere;
+}
+
+.departure__platform--none {
+  font-style: italic;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill--on-time {
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.pill--in-progress {
+  color: var(--board-figure);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.pill--in-progress::before {
+  background: var(--orange);
+}
+
+/* Small screens: stack each departure, no column headings */
+@media (max-width: 40rem) {
+  .board__head {
+    display: none;
+  }
+
+  .board__bar,
+  .departure {
+    padding-inline: 1.25rem;
+  }
+
+  .departure {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.4rem;
+  }
+
+  .departure__dest {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Career highlights: a stopping pattern ("calling at")
+   -------------------------------------------------------------------------- */
+.calling {
+  list-style: none;
+  padding: 0;
+}
+
+.calling li {
+  position: relative;
+  padding: 0 0 1.4rem 2.25rem;
+}
+
+.calling li:last-child {
+  padding-bottom: 0;
+}
+
+/* The stop */
+.calling li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 2px;
+  top: 0.4em;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 4px solid var(--structure);
+  background: var(--bg);
+}
+
+/* The line on to the next stop */
+.calling li::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0.4em;
+  bottom: -0.4em;
+  width: 4px;
+  background: var(--structure);
+}
+
+.calling li:last-child::after {
+  display: none;
+}
+
+/* Newest first: the top stop is where I am now */
+.calling li:first-child::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Organisations: interchange signs
+   -------------------------------------------------------------------------- */
+.interchange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.interchange a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.55rem 1rem;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 2px solid var(--structure);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.interchange a::after {
+  content: "→";
+  content: "→" / "";
+  color: var(--accent-ink);
+}
+
+.interchange a:hover {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.interchange a:hover::after {
+  color: var(--button-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Writing: a timetable
+   -------------------------------------------------------------------------- */
+.timetable {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 3px solid var(--structure);
+  border-bottom: 3px solid var(--structure);
+}
+
+.timetable th {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.timetable td {
+  padding: 0.9rem 0.75rem 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+
+.timetable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.timetable__time {
+  width: 4.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Currently: passenger information notice
+   -------------------------------------------------------------------------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--structure);
+}
+
+.notice__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notice .list {
+  margin-top: 0.6rem;
+}
+
+/* --------------------------------------------------------------------------
+   Influences, boards and volunteering: rows with a service-type tag
+   -------------------------------------------------------------------------- */
+.rows {
+  list-style: none;
+  padding: 0;
+  border-top: 3px solid var(--structure);
+  border-bottom: 3px solid var(--structure);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.95rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.tag {
+  justify-self: start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 34rem) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Contact
+   -------------------------------------------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--button-hover);
+  color: var(--button-ink);
+}
+
+.button__arrow {
+  margin-left: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Footer and the hanging departures sign
+   -------------------------------------------------------------------------- */
+.site-footer {
+  margin-top: 2rem;
+  padding-block: 3rem 4rem;
+  border-top: 4px solid var(--structure);
+  font-size: 1rem;
+}
+
+.site-footer__made {
+  font-weight: 500;
+}
+
+.sign {
+  position: relative;
+  max-width: 30rem;
+  margin-block: 3rem 1.5rem;
+}
+
+/* Two hangers, like a platform sign hung from the canopy */
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  top: -28px;
+  width: 6px;
+  height: 28px;
+  background: var(--structure);
+}
+
+.sign::before { left: 2rem; }
+.sign::after  { right: 2rem; }
+
+.sign__board {
+  padding: 1rem 1.25rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--board-bg);
+  color: var(--board-ink);
+  border: 1px solid var(--line);
+}
+
+.sign__title {
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 3px solid var(--orange);
+  color: var(--board-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sign__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.sign__row + .sign__row {
+  border-top: 1px solid var(--board-line);
+}
+
+.sign__row dt {
+  font-weight: 500;
+}
+
+.sign__row dd {
+  color: var(--board-figure);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.site-footer__signal {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+   Toast for the surprise
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 50;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 0.8rem 1.25rem;
+  border-radius: var(--radius);
+  border-left: 6px solid var(--orange);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast:empty {
+  padding: 0;
+  border: 0;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Preferences and special modes
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .stop::before,
+  .calling li::after,
+  .surprise__buffer,
+  .wordmark__dot {
+    background: CanvasText;
+  }
+
+  .stop__dot,
+  .calling li::before {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .stop--current .stop__dot,
+  .calling li:first-child::before {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .lamp {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media print {
+  .signal-switch,
+  .surprise,
+  .toast,
+  .skip-link,
+  .route-hint {
+    display: none !important;
+  }
+
+  .route-scroll {
+    overflow: visible;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}
