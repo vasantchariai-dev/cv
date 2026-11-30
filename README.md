@@ -44,6 +44,8 @@ All of these are edits to `index.html`. Each place is marked with a comment.
 - **lead2vibe**: there is a commented-out link ready for when the page is live.
 - **Route line**: each stop is one `<li class="stop">`. The current stop has `stop--current` and `aria-current="step"`. If you add or remove a stop, change `repeat(7, ...)` in `.route` and the `650%` in the `service-run` animation in `main.css` (it is `(stops - 1) x 100% + 50%`).
 
+**After changing `main.css` or `main.js`**, bump the `?v=` tag on both links in the `<head>` of `index.html` (for example `?v=2026-11-29-2` to `?v=2026-12-01-1`). GitHub Pages lets browsers keep these files for up to 10 minutes, so without a new tag, phones can show new page text with old styling.
+
 If you change the header wording, also update the page title, the description and share tags in `<head>`, the structured data block, and `llms.txt`, so previews and AI tools stay accurate. If you change the header text or route, regenerate `share.png`.
 
 ## Accessibility
