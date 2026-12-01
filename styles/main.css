@@ -746,15 +746,17 @@ main:focus {
   background: var(--bg);
 }
 
-.stop__name,
 .stop__years {
   white-space: nowrap;
 }
 
+/* Longer names, like "Best start for life", wrap over two balanced lines */
 .stop__name {
+  max-width: 7.5rem;
   font-weight: 700;
   font-size: 1rem;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .stop__years {
