@@ -50,7 +50,7 @@ This file summarises https://vchari.uk/ for AI tools. The website is the source 
 
 - [UK devolution and growth intelligence map](https://vasantchariai-dev.github.io/uk-intel-map/)
 - [Behind the beans, a retro arcade game](https://behindthebeans.vchari.uk/)
-- [vibe2lead](https://vibe2lead.diy/): practical steps for leaders using AI themselves
+- [vibe2lead](https://vibe2lead.com/): practical steps for leaders using AI themselves
 
 ## Contact
 
